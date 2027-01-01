@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>軽貨物 運行管理</title>
+<style>
+:root{--bg:#f3f5f4;--card:#fff;--ink:#17201e;--sub:#5c6b67;--line:#dbe2df;--pri:#0f766e;--priInk:#fff;--warn:#b45309;--warnBg:#fef3c7;--bad:#b91c1c;--badBg:#fee2e2;--ok:#166534;--okBg:#dcfce7;--chip:#e6efec}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1514;--card:#182120;--ink:#e8efed;--sub:#93a5a0;--line:#2a3836;--pri:#2dd4bf;--priInk:#062b27;--warn:#fbbf24;--warnBg:#3a2c08;--bad:#fca5a5;--badBg:#3b1515;--ok:#86efac;--okBg:#10301b;--chip:#22302d}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:16px;line-height:1.5}
+#app{max-width:640px;margin:0 auto;padding:12px 14px calc(88px + env(safe-area-inset-bottom))}
+h1{font-size:18px;margin:4px 0 10px}
+h2{font-size:15px;margin:18px 0 8px;color:var(--sub);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.k{color:var(--sub);font-size:12px}
+.v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn.primary{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
+.btn.big{width:100%;min-height:64px;font-size:19px}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{min-height:38px;padding:6px 10px;font-size:14px}
+.btn:disabled{opacity:.5}
+.alert{border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.alert.warn{background:var(--warnBg);color:var(--warn)}.alert.bad{background:var(--badBg);color:var(--bad)}.alert.ok{background:var(--okBg);color:var(--ok)}
+.alert .btn{margin-left:auto;flex:none}
+.list .it{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.list .it:last-child{border-bottom:0}
+.it .l{flex:1;min-width:0}.it .t{font-weight:600}.it .s{color:var(--sub);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .r{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.bar button{flex:1;border:0;background:none;color:var(--sub);font:inherit;font-size:12px;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.bar button .i{font-size:21px;line-height:1.1}.bar button.on{color:var(--pri);font-weight:700}
+.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:inherit;padding:8px;border-radius:8px;cursor:pointer}.seg button.on{background:var(--card);font-weight:700;box-shadow:0 1px 2px #0002}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--chip);border-radius:10px;padding:8px 10px}.stat .v{font-size:19px}
+dialog.sheet{border:0;border-radius:18px 18px 0 0;padding:0;width:100%;max-width:640px;margin:auto auto 0;background:var(--bg);color:var(--ink);max-height:92vh;overflow:hidden}
+dialog.sheet::backdrop{background:#0008}
+dialog.sheet form{display:flex;flex-direction:column;max-height:92vh;margin:0}
+dialog.sheet header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+dialog.sheet .body{padding:12px 16px;overflow:auto;flex:1}
+dialog.sheet footer{display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+dialog.sheet footer .btn{flex:1}
+.x{border:0;background:none;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;padding:2px 8px}
+label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input.num{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--pri)}
+label.chk{display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:600}
+.numrow{display:flex;gap:8px}.numrow input{flex:1}.mic{flex:none;width:54px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:22px;cursor:pointer}
+.hint{font-size:13px;color:var(--sub);margin-top:6px}.hint.warn{color:var(--warn)}.hint.bad{color:var(--bad)}.hint.ok{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{background:var(--chip);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;border:0;color:var(--ink);font:inherit;font-size:14px}.chip.on{background:var(--pri);color:var(--priInk)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs .th{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--chip);border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover}.th .st{position:absolute;right:2px;bottom:2px;background:#000a;color:#fff;font-size:10px;border-radius:6px;padding:0 4px}
+.th .rm{position:absolute;left:2px;top:2px;background:#000a;color:#fff;border:0;border-radius:50%;width:22px;height:22px;line-height:20px;font-size:14px;cursor:pointer}
+.prog{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--pri);width:0}
+.tag{display:inline-block;font-size:11px;background:var(--chip);border-radius:6px;padding:0 6px;margin-left:6px;color:var(--sub);font-weight:600}
+.tag.a{background:var(--okBg);color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111d;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;max-width:88vw;font-size:14px;text-align:center}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;background:var(--chip);border-radius:8px;padding:8px}
+.meter{height:10px;background:var(--chip);border-radius:6px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--pri)}.meter.warn i{background:#d97706}.meter.bad i{background:#dc2626}
+small.note{color:var(--sub);display:block;margin-top:6px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="app"><div id="view"></div></div>
+<nav class="bar" id="bar"></nav>
+
+<script>
+/*PURE-START*/
+const SCHEMA = 1;
+const pad = n => String(n).padStart(2, '0');
+
+/* 日本語・全角・漢数字の数値を読む(音声入力用): "8万2902" "八万二千九百二" "二十四点二五" */
+function jaNum(input) {
+  let s = String(input == null ? '' : input).normalize('NFKC').replace(/[,\s、]/g, '');
+  s = s.replace(/(キロメートル|キロ|km|リットル|ℓ|l)$/i, '').replace(/点/g, '.');
+  if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  const D = { '〇': 0, '零': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+  const U = { '十': 10, '百': 100, '千': 1000 };
+  const parts = s.split('.');
+  if (parts.length > 2) return NaN;
+  let total = 0, sec = 0, num = null, ok = false;
+  for (const ch of parts[0]) {
+    if (/\d/.test(ch)) { num = (num === null ? 0 : num) * 10 + Number(ch); ok = true; }
+    else if (ch in D) { num = (num === null ? 0 : num) * 10 + D[ch]; ok = true; }
+    else if (ch in U) { sec += (num === null ? 1 : num) * U[ch]; num = null; ok = true; }
+    else if (ch === '万') { const v = sec + (num || 0); total += (v || 1) * 10000; sec = 0; num = null; ok = true; }
+    else return NaN;
+  }
+  if (!ok) return NaN;
+  let val = total + sec + (num || 0);
+  if (parts[1] !== undefined) {
+    let f = '';
+    for (const ch of parts[1]) { if (/\d/.test(ch)) f += ch; else if (ch in D) f += D[ch]; else return NaN; }
+    if (f) val += parseFloat('0.' + f);
+  }
+  return val;
+}
+function extractNumber(text) {
+  const m = String(text || '').normalize('NFKC').match(/[0-9一二三四五六七八九〇零十百千万点.,]+/g);
+  if (!m) return NaN;
+  m.sort((a, b) => b.length - a.length);
+  for (const t of m) { const v = jaNum(t); if (!isNaN(v)) return v; }
+  return NaN;
+}
+
+/* レシート文字列 → 給油量・単価・金額・日付・店名 (OCR結果の解析) */
+function parseReceipt(raw) {
+  const text = String(raw || '').normalize('NFKC');
+  const lines = text.split(/\r?\n/).map(l => l.replace(/[\s\u3000]+/g, '')).filter(Boolean);
+  const Ls = [], Ps = [], As = [];
+  const amtKw = /(合計|お支払|支払|金額|現金|請求|カード|クレジット|税込|お預|¥)/;
+  for (const l of lines) {
+    const re = /\d[\d,]*(?:\.\d+)?/g; let m;
+    while ((m = re.exec(l))) {
+      const tok = m[0], idx = m.index, end = idx + tok.length;
+      const before = l.slice(Math.max(0, idx - 6), idx), after = l.slice(end, end + 4);
+      if (/[\/\-.年月日:]$/.test(before) || /^[\/\-.年月日:]/.test(after)) continue;   // 日付・時刻・電話番号は除外
+      const v = parseFloat(tok.replace(/,/g, ''));
+      if (isNaN(v)) continue;
+      const dec = tok.indexOf('.') >= 0;
+      if (dec) {
+        if (v >= 1 && v <= 80) { const kw = /(数量|給油量|量|リットル)/.test(before) || /^[Lℓl㍑]/.test(after); Ls.push({ v, w: kw ? 0 : 1 }); }
+        if (v >= 100 && v <= 400 && /(単価|@)/.test(before)) Ps.push({ v, w: 0 });
+      } else {
+        if (v >= 100 && v <= 400) {
+          const kw = /(単価|@)/.test(before) || /^円?[\/]?[Lℓl]/.test(after);
+          Ps.push({ v, w: kw ? 0 : 1.5 });
+        }
+        if (v >= 300 && v <= 30000) As.push({ v, w: (amtKw.test(before) || amtKw.test(l)) ? 0 : 1 });
+      }
+    }
+  }
+  const uniq = a => { const seen = new Set(); return a.filter(x => { const k = x.v; if (seen.has(k)) return false; seen.add(k); return true; }); };
+  const L = uniq(Ls), P = uniq(Ps), A = uniq(As);
+  let best = null;
+  for (const l of L) for (const p of P) for (const a of A) {
+    const prod = l.v * p.v;
+    const err = Math.min(Math.abs(Math.floor(prod) - a.v), Math.abs(Math.ceil(prod) - a.v), Math.abs(Math.round(prod) - a.v));
+    const score = err + l.w + p.w + a.w * 0.5;
+    if (!best || score < best.score) best = { score, err, l: l.v, p: p.v, a: a.v };
+  }
+  const out = { liters: null, price: null, amount: null, consistent: false, derivedPrice: false, date: null, station: '' };
+  if (best && best.err <= 1.5) { out.liters = best.l; out.price = best.p; out.amount = best.a; out.consistent = true; }
+  else {
+    // 単価が読めない場合: 給油量と金額から単価(100〜300円)を逆算
+    let bd = null;
+    for (const l of L) for (const a of A) {
+      const p = a.v / l.v;
+      if (p >= 100 && p <= 300) { const sc = l.w + a.w; if (!bd || sc < bd.sc) bd = { sc, l: l.v, a: a.v, p: Math.round(p) }; }
+    }
+    if (bd && !P.length) { out.liters = bd.l; out.amount = bd.a; out.price = bd.p; out.derivedPrice = true; }
+    else {
+      const f = x => (x.length ? x.slice().sort((a, b) => a.w - b.w)[0].v : null);
+      out.liters = f(L); out.price = f(P); out.amount = f(A);
+    }
+  }
+  const dm = text.match(/(20\d{2})[\/\-.年]\s*(\d{1,2})[\/\-.月]\s*(\d{1,2})/);
+  if (dm) out.date = dm[1] + '-' + pad(+dm[2]) + '-' + pad(+dm[3]);
+  const kw = /(ENEOS|エネオス|出光|IDEMITSU|apollo|コスモ|COSMO|シェル|SHELL|昭和|キグナス|JA|セルフ|ステーション|石油|鉱油|ガソリンスタンド|オブリ|SS|店)/i;
+  for (const l of lines.slice(0, 8)) { if (kw.test(l) && !/\d{4}[\/\-年]/.test(l)) { out.station = l.replace(/^[^A-Za-z0-9ぁ-んァ-ヶ一-龥]+/, '').slice(0, 30); break; } }
+  return out;
+}
+
+/* 燃費: 満タン→満タンの間の走行距離 ÷ その間に入れた合計給油量 (途中の継ぎ足し給油を含める) */
+function calcEconomy(refuels, baseFullOdo) {
+  const list = refuels.filter(r => r.odo != null && r.liters > 0).map(r => ({ id: r.id, odo: r.odo, liters: r.liters, full: !!r.full, at: r.at || '' }));
+  if (baseFullOdo != null) list.push({ id: '__base', odo: baseFullOdo, liters: 0, full: true, at: '' });
+  list.sort((a, b) => a.odo - b.odo || a.at.localeCompare(b.at));
+  const out = {}; let lastFull = null, acc = 0;
+  for (const r of list) {
+    acc += r.liters;
+    if (r.full) {
+      if (lastFull !== null && r.id !== '__base' && r.odo > lastFull) out[r.id] = { km: r.odo - lastFull, liters: acc, kmpl: (r.odo - lastFull) / acc };
+      lastFull = r.odo; acc = 0;
+    }
+  }
+  return out;
+}
+
+const ymdToSerial = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000); };
+const serialToYmd = n => { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+function cellMinutes(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return Math.round((v - Math.floor(v)) * 1440) % 1440;
+  const m = String(v).normalize('NFKC').match(/(\d{1,2})[:：](\d{2})/);
+  return m ? (+m[1]) * 60 + (+m[2]) : null;
+}
+const minToHM = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+function inferMaintType(t) {
+  t = String(t || '');
+  if (/オイル(交換|エレメント|フィルタ)/.test(t)) return 'oil';
+  if (/タイヤ|ホイール|スタッドレス/.test(t)) return 'tire';
+  if (/クーラント|LLC|冷却/.test(t)) return 'coolant';
+  return 'other';
+}
+/*PURE-END*/
+
+/* ================= DB (IndexedDB) ================= */
+const DB_NAME = 'kei-log';
+let db;
+const STORES = ['kv', 'days', 'refuels', 'maint', 'photos', 'blobs'];
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => { const d = r.result; for (const s of STORES) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: s === 'kv' ? 'k' : 'id' }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function rq(store, mode, fn) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode); const q = fn(t.objectStore(store));
+    t.oncomplete = () => res(q ? q.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+}
+const dbAll = s => rq(s, 'readonly', o => o.getAll());
+const dbGet = (s, k) => rq(s, 'readonly', o => o.get(k));
+const dbPut = (s, v) => rq(s, 'readwrite', o => o.put(v));
+const dbDel = (s, k) => rq(s, 'readwrite', o => o.delete(k));
+const dbClear = s => rq(s, 'readwrite', o => o.clear());
+
+/* ================= state ================= */
+const DEFAULTS = { name: '', clientId: '', folderName: '軽貨物運行記録', folderId: '', oilKm: 3000, oilMonths: 6, rotKm: 5000, coolantDays: 90, baseOdo: null, baseFullOdo: null, lastFileBackup: null, lastDriveBackup: null, driveIds: {}, lastOilKind: '5W-30' };
+const S = { settings: { ...DEFAULTS }, days: [], refuels: [], maint: [], photos: [] };
+let tab = 'home', hview = 'days';
+
+const $ = (s, e = document) => e.querySelector(s);
+const $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hmOf = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const nowLocal = () => { const d = new Date(); return ymd(d) + 'T' + hmOf(d); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (n, d = 0) => n == null || isNaN(n) ? '–' : Number(n).toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d });
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+const mdw = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return pad(m) + '/' + pad(d) + '(' + WD[new Date(y, m - 1, d).getDay()] + ')'; };
+const dur = min => min == null ? '–' : Math.floor(min / 60) + ':' + pad(min % 60);
+const asDate = s => new Date(s);
+const minBetween = (a, b) => Math.round((asDate(b) - asDate(a)) / 60000);
+
+function toast(msg, ms = 2800) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+async function saveSettings() { await dbPut('kv', { k: 'settings', v: S.settings }); }
+async function saveRec(store, arr, obj) { obj.upd = Date.now(); await dbPut(store, obj); const i = arr.findIndex(x => x.id === obj.id); if (i >= 0) arr[i] = obj; else arr.push(obj); }
+async function delRec(store, arr, id) { await dbDel(store, id); const i = arr.findIndex(x => x.id === id); if (i >= 0) arr.splice(i, 1); }
+async function loadAll() {
+  db = await openDB();
+  const kv = await dbAll('kv'); const st = kv.find(x => x.k === 'settings');
+  S.settings = { ...DEFAULTS, ...(st ? st.v : {}) };
+  S.days = await dbAll('days'); S.refuels = await dbAll('refuels'); S.maint = await dbAll('maint'); S.photos = await dbAll('photos');
+}
+
+/* ================= derived ================= */
+const sortedDays = () => S.days.slice().sort((a, b) => (a.startAt || a.date).localeCompare(b.startAt || b.date));
+const openDay = () => S.days.filter(d => d.startAt && !d.endAt && !d.imported).sort((a, b) => b.startAt.localeCompare(a.startAt))[0] || null;
+function dayKm(d) { if (d.startOdo != null && d.endOdo != null) return d.endOdo - d.startOdo; return d.kmOverride != null ? d.kmOverride : null; }
+function dayMin(d) { return d.startAt && d.endAt ? minBetween(d.startAt, d.endAt) : null; }
+function lastOdo() {
+  let m = S.settings.baseOdo || 0;
+  for (const d of S.days) { if (d.startOdo > m) m = d.startOdo; if (d.endOdo > m) m = d.endOdo; }
+  for (const r of S.refuels) if (r.odo > m) m = r.odo;
+  for (const x of S.maint) if (x.odo > m) m = x.odo;
+  return m || null;
+}
+const economy = () => calcEconomy(S.refuels, S.settings.baseFullOdo);
+const byDateOdo = (a, b) => (a.date + String(a.odo || 0).padStart(8, '0')).localeCompare(b.date + String(b.odo || 0).padStart(8, '0'));
+
+function maintTitle(m) {
+  const d = m.detail || {};
+  if (m.type === 'oil') return 'オイル交換';
+  if (m.type === 'tire') return 'タイヤ ' + (d.tAction || '') + (d.tSeason ? '(' + d.tSeason + ')' : '');
+  if (m.type === 'coolant') return 'クーラント' + (d.cAction || '点検');
+  return m.title || 'その他整備';
+}
+function maintNote(m) {
+  const d = m.detail || {}, a = [];
+  if (m.type === 'oil') { if (d.oilKind) a.push(d.oilKind); if (d.oilL) a.push(d.oilL + 'L'); a.push('エレメント' + (d.elem === '有' ? '交換' : 'なし')); }
+  if (m.type === 'tire') {
+    if (d.tRot && d.tRot !== '-') a.push('ローテ:' + d.tRot);
+    const g = ['gFL', 'gFR', 'gRL', 'gRR'].map(k => d[k]); if (g.some(x => x)) a.push('溝(前左/前右/後左/後右mm) ' + g.map(x => x || '-').join('/'));
+    if (d.pF || d.pR) a.push('空気圧 前' + (d.pF || '-') + '/後' + (d.pR || '-') + 'kPa');
+  }
+  if (m.type === 'coolant') { if (d.cLevel) a.push('リザーバー:' + d.cLevel); if (d.cAdd) a.push('補充' + d.cAdd + 'mL'); }
+  if (m.note) a.push(m.note);
+  return a.join(' / ');
+}
+function maintStatus() {
+  const ms = S.maint.slice().sort(byDateOdo); const lo = lastOdo(); const today = ymd(new Date());
+  const monthsBetween = (a, b) => { const x = a.split('-').map(Number), y = b.split('-').map(Number); return (y[0] - x[0]) * 12 + (y[1] - x[1]) + (y[2] >= x[2] ? 0 : -1); };
+  const oil = ms.filter(m => m.type === 'oil').pop();
+  const o = { rec: oil };
+  if (oil) { o.km = oil.odo != null && lo != null ? lo - oil.odo : null; o.months = monthsBetween(oil.date, today); o.due = (o.km != null && o.km >= S.settings.oilKm) || o.months >= S.settings.oilMonths; o.ratio = Math.max(o.km != null ? o.km / S.settings.oilKm : 0, o.months / S.settings.oilMonths); }
+  const tires = ms.filter(m => m.type === 'tire' && m.detail && m.detail.tAction);
+  const t = { rec: tires[tires.length - 1] };
+  if (t.rec) {
+    t.season = t.rec.detail.tSeason || '';
+    const mount = tires.filter(x => /交換|新品/.test(x.detail.tAction)).pop();
+    const rot = tires.filter(x => x.detail.tAction === 'ローテーション').pop();
+    t.mount = mount; t.rot = rot && (!mount || byDateOdo(rot, mount) >= 0) ? rot : mount;
+    t.sinceRot = t.rot && t.rot.odo != null && lo != null ? lo - t.rot.odo : null;
+    t.due = t.sinceRot != null && t.sinceRot >= S.settings.rotKm;
+    t.groove = tires.filter(x => ['gFL', 'gFR', 'gRL', 'gRR'].some(k => x.detail[k])).pop();
+  }
+  const cools = ms.filter(m => m.type === 'coolant');
+  const c = { rec: cools[cools.length - 1] };
+  if (c.rec) { c.days = Math.round((asDate(today) - asDate(c.rec.date)) / 86400000); c.due = c.days >= S.settings.coolantDays; }
+  else c.due = false;
+  return { oil: o, tire: t, cool: c };
+}
+
+/* ================= photos ================= */
+async function shrink(file, max = 1600, q = 0.82) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('画像を開けません')); i.src = url; });
+    const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    return { blob, w, h };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function ocrCanvas(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const sc = Math.min(2, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+    const id = x.getImageData(0, 0, w, h), p = id.data, hist = new Uint32Array(256);
+    for (let i = 0; i < p.length; i += 4) { const g = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) | 0; p[i] = g; hist[g]++; }
+    const tot = w * h; let lo = 0, hi = 255, s = 0;
+    for (let i = 0; i < 256; i++) { s += hist[i]; if (s > tot * 0.02) { lo = i; break; } }
+    s = 0; for (let i = 255; i >= 0; i--) { s += hist[i]; if (s > tot * 0.02) { hi = i; break; } }
+    const k = 255 / Math.max(1, hi - lo);
+    for (let i = 0; i < p.length; i += 4) { const g = Math.max(0, Math.min(255, (p[i] - lo) * k)); p[i] = p[i + 1] = p[i + 2] = g; }
+    x.putImageData(id, 0, 0); return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+const loaded = {};
+function loadScript(src) {
+  if (loaded[src]) return loaded[src];
+  return loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error('読み込めません: ' + src.split('/').slice(2, 4).join('/'))); }; document.head.appendChild(s); });
+}
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const TESS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js';
+const loadXlsx = () => window.XLSX ? Promise.resolve() : loadScript(XLSX_URL);
+
+async function runOcr(blob, onProg) {
+  await loadScript(TESS_URL);
+  const w = await Tesseract.createWorker('jpn', 1, { logger: m => { if (onProg && m.progress != null) onProg(m); } });
+  try { const c = await ocrCanvas(blob); const r = await w.recognize(c); return r.data.text; } finally { try { await w.terminate(); } catch (e) { } }
+}
+async function getPhotoBlob(id) {
+  const b = await dbGet('blobs', id); if (b && b.blob) return b.blob;
+  const meta = S.photos.find(p => p.id === id);
+  if (meta && meta.driveId) { const r = await dFetch('https://www.googleapis.com/drive/v3/files/' + meta.driveId + '?alt=media'); const blob = await r.blob(); await dbPut('blobs', { id, blob }); return blob; }
+  return null;
+}
+async function persistPhotos(tmp, kind, refId, label, odo, date) {
+  const ids = [];
+  let n = S.photos.filter(p => p.refId === refId).length;
+  for (const t of tmp) {
+    n++;
+    const meta = { id: t.id, kind, refId, name: date + '_' + label + (odo ? '_' + odo + 'km' : '') + '_' + pad(n) + '.jpg', date, at: nowLocal(), uploaded: false, driveId: null, w: t.w, h: t.h };
+    await dbPut('blobs', { id: t.id, blob: t.blob }); await saveRec('photos', S.photos, meta); ids.push(t.id);
+  }
+  return ids;
+}
+async function removePhoto(id) { await dbDel('blobs', id); await delRec('photos', S.photos, id); }
+function thumbsHtml(ids) {
+  return ids.map(id => { const m = S.photos.find(p => p.id === id); return '<div class="th" data-pid="' + id + '"><img alt=""><span class="st">' + (m && m.driveId ? '☁' : '端末') + '</span></div>'; }).join('');
+}
+function hydrateThumbs(root) {
+  $$('.th[data-pid]', root).forEach(async el => { if (el.dataset.h) return; el.dataset.h = '1'; try { const b = await getPhotoBlob(el.dataset.pid); if (b) el.querySelector('img').src = URL.createObjectURL(b); } catch (e) { } });
+}
+async function viewPhoto(id) {
+  const b = await getPhotoBlob(id).catch(() => null); const m = S.photos.find(p => p.id === id) || {};
+  if (!b) { toast('写真を取得できません(端末に無く、Drive未接続)'); return; }
+  const url = URL.createObjectURL(b);
+  modal(esc(m.name || '写真'), '<img src="' + url + '" style="width:100%;border-radius:10px"><div class="hint">' + (m.driveId ? '☁ Google Drive保存済み' : '端末内のみ(未送信)') + '</div>', { saveLabel: '閉じる', onSave: () => true, onClose: () => URL.revokeObjectURL(url) });
+}
+
+/* ================= modal ================= */
+function modal(title, body, o = {}) {
+  const d = document.createElement('dialog'); d.className = 'sheet';
+  d.innerHTML = '<form method="dialog" onsubmit="return false"><header><b>' + title + '</b><button type="button" class="x" data-close>×</button></header><div class="body">' + body + '</div><footer>' + (o.onDelete ? '<button type="button" class="btn danger" data-del style="flex:0 0 auto">削除</button>' : '') + (o.noSave ? '' : '<button type="button" class="btn primary" data-save>' + (o.saveLabel || '保存') + '</button>') + '</footer></form>';
+  document.body.appendChild(d); d.showModal();
+  const close = () => { d.close(); d.remove(); if (o.onClose) o.onClose(); };
+  d.querySelector('[data-close]').onclick = close;
+  d.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  const sv = d.querySelector('[data-save]');
+  if (sv) sv.onclick = async () => { sv.disabled = true; try { const r = o.onSave ? await o.onSave(d) : true; if (r !== false) close(); } catch (e) { toast('エラー: ' + e.message, 5000); console.error(e); } sv.disabled = false; };
+  const dl = d.querySelector('[data-del]');
+  if (dl) dl.onclick = async () => { if (!confirm('削除しますか?')) return; await o.onDelete(d); close(); };
+  if (o.onMount) o.onMount(d);
+  d.close_ = close;
+  return d;
+}
+const val = (d, id) => d.querySelector('#' + id).value;
+const numOf = (d, id) => { const v = val(d, id).trim(); return v === '' ? null : Number(v.normalize('NFKC').replace(/,/g, '')); };
+
+/* ================= voice ================= */
+function listenNumber(inputEl) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('この端末では音声入力が使えません。キーボードのマイクで話してください', 4500); inputEl.focus(); return; }
+  const r = new SR(); r.lang = 'ja-JP'; r.interimResults = false; r.maxAlternatives = 3;
+  toast('🎤 数字を話してください…', 3000);
+  r.onresult = e => {
+    const alts = [...e.results[0]].map(a => a.transcript);
+    for (const t of alts) { const v = extractNumber(t); if (!isNaN(v)) { inputEl.value = v; inputEl.dispatchEvent(new Event('input', { bubbles: true })); toast('認識: 「' + t + '」→ ' + v, 3500); return; } }
+    toast('数字を認識できませんでした: ' + alts[0], 4000);
+  };
+  r.onerror = e => toast('音声入力エラー: ' + e.error, 3500);
+  try { r.start(); } catch (e) { }
+}
+const numInput = (id, ph = '', dec = false, v = '') => '<div class="numrow"><input class="num" id="' + id + '" inputmode="' + (dec ? 'decimal' : 'numeric') + '" placeholder="' + ph + '" value="' + esc(v) + '" autocomplete="off"><button type="button" class="mic" data-mic="' + id + '" aria-label="音声入力">🎤</button></div>';
+
+/* ================= Google Drive ================= */
+const DR = { tok: null, exp: 0 };
+const driveScope = () => S.settings.folderId ? 'https://www.googleapis.com/auth/drive' : 'https://www.googleapis.com/auth/drive.file';
+const driveReady = () => !!S.settings.clientId;
+async function getToken() {
+  if (DR.tok && Date.now() < DR.exp - 60000) return DR.tok;
+  if (!S.settings.clientId) throw new Error('Google Drive未設定(設定タブでClient IDを入力)');
+  await loadScript('https://accounts.google.com/gsi/client');
+  return new Promise((res, rej) => {
+    const c = google.accounts.oauth2.initTokenClient({
+      client_id: S.settings.clientId, scope: driveScope(),
+      callback: r => { if (r.error) return rej(new Error(r.error)); DR.tok = r.access_token; DR.exp = Date.now() + (r.expires_in || 3600) * 1000; res(DR.tok); },
+      error_callback: e => rej(new Error('Google認証: ' + (e.type || e.message || 'error')))
+    });
+    c.requestAccessToken({ prompt: '' });
+  });
+}
+async function dFetch(url, opt = {}, retry = true) {
+  const t = await getToken();
+  const r = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + t } });
+  if (r.status === 401 && retry) { DR.tok = null; return dFetch(url, opt, false); }
+  if (!r.ok) { const tx = await r.text().catch(() => ''); const e = new Error('Drive ' + r.status + ' ' + tx.slice(0, 120)); e.status = r.status; throw e; }
+  return r;
+}
+const qEsc = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+async function ensureFolder(name, parent, key) {
+  const ids = S.settings.driveIds || (S.settings.driveIds = {});
+  if (ids[key]) return ids[key];
+  let q = "name='" + qEsc(name) + "' and mimeType='application/vnd.google-apps.folder' and trashed=false" + (parent ? " and '" + parent + "' in parents" : '');
+  let r = await (await dFetch('https://www.googleapis.com/drive/v3/files?fields=files(id,name)&q=' + encodeURIComponent(q))).json();
+  let id = r.files && r.files[0] && r.files[0].id;
+  if (!id) {
+    const meta = { name, mimeType: 'application/vnd.google-apps.folder' }; if (parent) meta.parents = [parent];
+    r = await (await dFetch('https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(meta) })).json(); id = r.id;
+  }
+  ids[key] = id; await saveSettings(); return id;
+}
+async function rootFolder() { if (S.settings.folderId) return S.settings.folderId; return ensureFolder(S.settings.folderName || '軽貨物運行記録', null, 'root:' + S.settings.folderName); }
+async function folderPath(...parts) { let id = await rootFolder(), key = 'root'; for (const p of parts) { key += '/' + p; id = await ensureFolder(p, id, key + ':' + (S.settings.folderId || S.settings.folderName)); } return id; }
+async function multipartUpload(meta, blob, mime, fileId) {
+  const b = 'kei' + uid();
+  const body = new Blob(['--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + b + '\r\nContent-Type: ' + mime + '\r\n\r\n', blob, '\r\n--' + b + '--']);
+  const url = fileId ? 'https://www.googleapis.com/upload/drive/v3/files/' + fileId + '?uploadType=multipart&fields=id' : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id';
+  const r = await dFetch(url, { method: fileId ? 'PATCH' : 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
+  return (await r.json()).id;
+}
+async function driveUpsert(name, folderId, blob, mime) {
+  const q = "name='" + qEsc(name) + "' and '" + folderId + "' in parents and trashed=false";
+  const r = await (await dFetch('https://www.googleapis.com/drive/v3/files?fields=files(id)&q=' + encodeURIComponent(q))).json();
+  const ex = r.files && r.files[0] && r.files[0].id;
+  return multipartUpload(ex ? { name } : { name, parents: [folderId] }, blob, mime, ex);
+}
+async function uploadPending(progress) {
+  const pend = S.photos.filter(p => !p.uploaded).sort((a, b) => a.at.localeCompare(b.at));
+  let ok = 0;
+  for (let i = 0; i < pend.length; i++) {
+    const p = pend[i]; const blob = (await dbGet('blobs', p.id) || {}).blob; if (!blob) continue;
+    if (progress) progress(i + 1, pend.length);
+    const sub = p.kind === 'fuel' ? '給油レシート' : '整備写真';
+    let fid;
+    try { fid = await folderPath(sub, (p.date || '').slice(0, 4) || 'その他'); }
+    catch (e) { if (e.status === 404) { S.settings.driveIds = {}; await saveSettings(); fid = await folderPath(sub, (p.date || '').slice(0, 4) || 'その他'); } else throw e; }
+    p.driveId = await multipartUpload({ name: p.name, parents: [fid] }, blob, 'image/jpeg'); p.uploaded = true;
+    await saveRec('photos', S.photos, p); ok++;
+  }
+  return ok;
+}
+async function buildBackup() {
+  return { app: 'kei-log', schema: SCHEMA, exportedAt: new Date().toISOString(), counts: { days: S.days.length, refuels: S.refuels.length, maint: S.maint.length, photos: S.photos.length }, settings: S.settings, days: S.days, refuels: S.refuels, maint: S.maint, photos: S.photos };
+}
+async function driveFullBackup(progress) {
+  const sent = await uploadPending(progress);
+  const bk = await buildBackup();
+  const json = new Blob([JSON.stringify(bk)], { type: 'application/json' });
+  const fid = await folderPath('バックアップ'); const now = new Date();
+  await driveUpsert('運行データ_最新.json', fid, json, 'application/json');
+  await driveUpsert('運行データ_' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '.json', fid, json, 'application/json');
+  let xlsxOk = true;
+  try {
+    await loadXlsx(); const out = XLSX.write(buildWorkbook(), { type: 'array', bookType: 'xlsx' });
+    const xb = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    await driveUpsert('運行記録_最新.xlsx', fid, xb, xb.type); await driveUpsert('運行記録_' + now.getFullYear() + '.xlsx', fid, xb, xb.type);
+  } catch (e) { xlsxOk = false; console.warn(e); }
+  S.settings.lastDriveBackup = now.toISOString(); await saveSettings();
+  return { sent, xlsxOk, counts: bk.counts };
+}
+async function autoDrive() {     // 保存のたびに静かに試行(失敗しても記録は端末に残る)
+  if (!driveReady() || !navigator.onLine) return;
+  try {
+    await uploadPending();
+    const last = S.settings.lastDriveBackup ? new Date(S.settings.lastDriveBackup) : null;
+    if (!last || Date.now() - last > 20 * 3600 * 1000) await driveFullBackup();
+    render();
+  } catch (e) { console.warn('auto drive', e.message); }
+}
+async function mergeBackup(bk, replace) {
+  if (!bk || bk.app !== 'kei-log') throw new Error('このアプリのバックアップではありません');
+  if (bk.schema > SCHEMA) throw new Error('新しい形式のバックアップです。アプリを更新してください');
+  const stores = [['days', 'days'], ['refuels', 'refuels'], ['maint', 'maint'], ['photos', 'photos']];
+  if (replace) { for (const [s] of stores) await dbClear(s); await dbClear('blobs'); S.days = []; S.refuels = []; S.maint = []; S.photos = []; }
+  for (const [s, k] of stores) {
+    for (const rec of (bk[k] || [])) {
+      const cur = S[k].find(x => x.id === rec.id);
+      if (!cur || (rec.upd || 0) > (cur.upd || 0)) { await dbPut(s, rec); const i = S[k].findIndex(x => x.id === rec.id); if (i >= 0) S[k][i] = rec; else S[k].push(rec); }
+    }
+  }
+  const keep = { lastFileBackup: S.settings.lastFileBackup };
+  if (replace || !S.settings.clientId) S.settings = { ...DEFAULTS, ...bk.settings, ...keep }; else S.settings = { ...DEFAULTS, ...bk.settings, clientId: S.settings.clientId, ...keep };
+  await saveSettings();
+  return bk.counts || {};
+}
+async function driveRestore(replace) {
+  const fid = await folderPath('バックアップ');
+  const q = "name='運行データ_最新.json' and '" + fid + "' in parents and trashed=false";
+  const r = await (await dFetch('https://www.googleapis.com/drive/v3/files?fields=files(id,modifiedTime)&q=' + encodeURIComponent(q))).json();
+  if (!r.files || !r.files.length) throw new Error('Driveにバックアップが見つかりません(フォルダ名/アカウントを確認)');
+  const bk = await (await dFetch('https://www.googleapis.com/drive/v3/files/' + r.files[0].id + '?alt=media')).json();
+  return mergeBackup(bk, replace);
+}
+const settingsCode = () => 'KEI1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ c: S.settings.clientId, n: S.settings.folderName, f: S.settings.folderId, u: S.settings.name }))));
+function applySettingsCode(code) {
+  const m = String(code).trim().match(/^KEI1:(.+)$/); if (!m) throw new Error('設定コードの形式が違います');
+  const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+  S.settings.clientId = o.c || ''; S.settings.folderName = o.n || S.settings.folderName; S.settings.folderId = o.f || ''; if (o.u) S.settings.name = o.u; S.settings.driveIds = {};
+}
+
+/* ================= Excel: export / import ================= */
+function buildWorkbook() {
+  const X = XLSX, wb = X.utils.book_new();
+  const col = L => L.charCodeAt(0) - 65;
+  const dCell = s => ({ t: 'n', v: ymdToSerial(s), z: 'yyyy/m/d' });
+  const tCell = min => ({ t: 'n', v: min / 1440, z: 'h:mm' });
+  const eco = economy();
+  /* --- 運行記録 --- */
+  const H1 = ['日付', '氏名', 'ｱﾙｺｰﾙﾁｪｯｸ', '出車時間', '帰車時間', '稼働時間(自宅～自宅)', 'プラットフォーム', 'ST名（稼働開始地）', 'ｵﾌｧｰ時間', '主な行先', 'メーターS', 'メーターE', '走行距離', '実走(申告)距離', '積載量(数)', '', '', '積載量(件)', '時間指定', 'MAP', 'STからの距離', '次回に向けて', '備考'];
+  const rows1 = [H1];
+  sortedDays().forEach((d, i) => {
+    const r = i + 2, row = new Array(23).fill(null);
+    row[0] = dCell(d.date); row[1] = d.name || S.settings.name || ''; row[2] = d.alcText != null ? d.alcText : (d.alcohol ? 'OK' : '');
+    const sm = d.startAt ? cellMinutes(d.startAt.slice(11)) : null, em = d.endAt ? cellMinutes(d.endAt.slice(11)) : null;
+    if (sm != null) row[3] = tCell(sm); if (em != null) row[4] = tCell(em);
+    if (sm != null && em != null) { const mins = minBetween(d.startAt, d.endAt); row[5] = { t: 'n', v: mins / 1440, f: 'MOD(E' + r + '-D' + r + ',1)', z: 'h:mm' }; }
+    for (const L of Object.keys(d.extra || {})) row[col(L)] = d.extra[L];
+    if (d.startOdo != null) row[10] = d.startOdo; if (d.endOdo != null) row[11] = d.endOdo;
+    if (d.startOdo != null && d.endOdo != null) row[12] = { t: 'n', v: d.endOdo - d.startOdo, f: 'L' + r + '-K' + r };
+    else if (d.kmOverride != null) row[12] = d.kmOverride;
+    rows1.push(row);
+  });
+  const ws1 = X.utils.aoa_to_sheet(rows1);
+  ws1['!cols'] = [12, 8, 10, 9, 9, 12, 14, 22, 10, 22, 10, 10, 9, 12, 10, 4, 4, 10, 10, 6, 10, 40, 40].map(w => ({ wch: w }));
+  /* --- 給油ST --- */
+  const H2 = ['日付', '場所', '単価', '給油量', '支払', '総距離', '距離', '燃費', '', '', '', '満タン', '燃費(満タン法)'];
+  const rows2 = [H2];
+  const rs = S.refuels.slice().sort((a, b) => (a.at || a.date).localeCompare(b.at || b.date));
+  rs.forEach((f, i) => {
+    const r = i + 2, row = new Array(13).fill(null), prev = i > 0 ? rs[i - 1] : null;
+    row[0] = dCell(f.date); row[1] = f.station || ''; row[2] = f.price; row[3] = f.liters; row[4] = f.amount;
+    if (f.odo != null) row[5] = f.odo;
+    if (f.odo != null && prev && prev.odo != null) {
+      const g = f.odo - prev.odo; row[6] = { t: 'n', v: g, f: 'F' + r + '-F' + (r - 1) };
+      if (f.liters) row[7] = { t: 'n', v: g / f.liters, f: 'G' + r + '/D' + r };
+    }
+    const ex = f.extra || {}; row[8] = ex.I != null ? ex.I : (f.note || null); row[9] = ex.J != null ? ex.J : null; row[10] = ex.K != null ? ex.K : null;
+    row[11] = f.full ? '○' : '';
+    if (eco[f.id]) row[12] = { t: 'n', v: eco[f.id].kmpl, z: '0.0' };
+    rows2.push(row);
+  });
+  const ws2 = X.utils.aoa_to_sheet(rows2);
+  ws2['!cols'] = [12, 30, 8, 8, 8, 10, 8, 8, 16, 14, 30, 8, 14].map(w => ({ wch: w }));
+  /* --- メンテナンス --- */
+  const H3 = ['日付', '内容', 'ﾌｨﾙﾀｰ', '店舗', '支払', '前回距離', '今回距離', '経過距離', '備考'];
+  const rows3 = [H3];
+  const ms = S.maint.slice().sort(byDateOdo);
+  const lastOil = {}; let prevOilOdo = null;
+  ms.forEach((m, i) => {
+    const r = i + 2, row = new Array(9).fill(null);
+    row[0] = dCell(m.date); row[1] = m.title || maintTitle(m);
+    row[2] = m.filter != null ? m.filter : (m.type === 'oil' && m.detail ? m.detail.elem || null : null);
+    row[3] = m.shop || null; row[4] = m.cost != null ? m.cost : null;
+    let pv = m.prevOdo != null ? m.prevOdo : null;
+    if (m.type === 'oil') { if (pv == null && prevOilOdo != null) pv = prevOilOdo; if (m.odo != null) prevOilOdo = m.odo; }
+    if (pv != null) row[5] = pv; else if (m.prevOdo === '-') row[5] = '-';
+    if (m.odo != null) row[6] = m.odo;
+    if (typeof row[5] === 'number' && m.odo != null) row[7] = { t: 'n', v: m.odo - row[5], f: 'G' + r + '-F' + r };
+    row[8] = m.imported ? (m.note || null) : (maintNote(m) || null);
+    rows3.push(row);
+  });
+  const ws3 = X.utils.aoa_to_sheet(rows3);
+  ws3['!cols'] = [12, 30, 8, 24, 9, 10, 10, 10, 60].map(w => ({ wch: w }));
+  X.utils.book_append_sheet(wb, ws1, '運行記録'); X.utils.book_append_sheet(wb, ws2, '給油ST'); X.utils.book_append_sheet(wb, ws3, 'メンテナンス');
+  return wb;
+}
+async function exportXlsx() {
+  await loadXlsx(); const d = new Date();
+  XLSX.writeFile(buildWorkbook(), '運行記録_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.xlsx');
+  S.settings.lastFileBackup = d.toISOString(); await saveSettings();
+}
+async function exportJson() {
+  const bk = await buildBackup(); const blob = new Blob([JSON.stringify(bk)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); const d = new Date();
+  a.download = '運行データ_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  S.settings.lastFileBackup = d.toISOString(); await saveSettings();
+}
+async function importXlsx(file) {
+  await loadXlsx();
+  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  const sheet = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) : null;
+  const sd = sheet('運行記録'), sr = sheet('給油ST'), sm = sheet('メンテナンス');
+  if (!sd && !sr && !sm) throw new Error('「運行記録」「給油ST」「メンテナンス」シートが見つかりません');
+  for (const [store, arr] of [['days', S.days], ['refuels', S.refuels], ['maint', S.maint]]) for (const x of arr.slice()) if (x.imported) await delRec(store, arr, x.id);
+  const LET = 'ABCDEFGHIJKLMNOPQRSTUVW'; let nd = 0, nr = 0, nm = 0, used = {};
+  if (sd) for (let i = 1; i < sd.length; i++) {
+    const r = sd[i]; if (typeof r[0] !== 'number') continue;
+    const date = serialToYmd(r[0]); let id = date; if (used[id] || S.days.find(x => x.id === id && !x.imported)) { if (!used[id]) continue; let k = 2; while (used[date + '#' + k]) k++; id = date + '#' + k; } used[id] = 1;
+    const a = cellMinutes(r[3]), b = cellMinutes(r[4]);
+    const extra = {}; for (const L of ['G', 'H', 'I', 'J', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W']) { const v = r[LET.indexOf(L)]; if (v != null && v !== '') extra[L] = v; }
+    const d = { id, date, name: r[1] || '', alcText: r[2] || '', alcohol: r[2] === 'OK', imported: true, extra,
+      startAt: a != null ? date + 'T' + minToHM(a) : null, endAt: null,
+      startOdo: typeof r[10] === 'number' ? r[10] : null, endOdo: typeof r[11] === 'number' ? r[11] : null,
+      kmOverride: (typeof r[10] !== 'number' || typeof r[11] !== 'number') && typeof r[12] === 'number' ? r[12] : null };
+    if (b != null) { let ed = date; if (a != null && b < a) ed = serialToYmd(r[0] + 1); d.endAt = ed + 'T' + minToHM(b); }
+    await saveRec('days', S.days, d); nd++;
+  }
+  if (sr) for (let i = 1; i < sr.length; i++) {
+    const r = sr[i]; if (typeof r[0] !== 'number' || typeof r[3] !== 'number') continue;
+    const date = serialToYmd(r[0]); const liters = r[3];
+    const extra = {}; ['I', 'J', 'K'].forEach(L => { const v = r[LET.indexOf(L)]; if (v != null && v !== '') extra[L] = v; });
+    const f = { id: 'imp-r-' + i, date, at: date + 'T12:00', station: r[1] || '', price: typeof r[2] === 'number' ? r[2] : null, liters, amount: typeof r[4] === 'number' ? r[4] : Math.ceil((r[2] || 0) * liters), odo: typeof r[5] === 'number' ? r[5] : null, full: liters >= 12, extra, imported: true, photoIds: [] };
+    await saveRec('refuels', S.refuels, f); nr++;
+  }
+  if (sm) for (let i = 1; i < sm.length; i++) {
+    const r = sm[i]; if (typeof r[0] !== 'number' || !r[1]) continue;
+    const date = serialToYmd(r[0]);
+    const m = { id: 'imp-m-' + i, date, title: String(r[1]), type: inferMaintType(r[1]), detail: {}, filter: r[2], shop: r[3], cost: typeof r[4] === 'number' ? r[4] : null, prevOdo: typeof r[5] === 'number' ? r[5] : (r[5] === '-' ? '-' : null), odo: typeof r[6] === 'number' ? r[6] : null, note: r[8] || '', imported: true, photoIds: [] };
+    if (m.type === 'oil') m.detail = { elem: r[2] === '有' ? '有' : '無' };
+    await saveRec('maint', S.maint, m); nm++;
+  }
+  if (!S.settings.name && sd && sd[1] && sd[1][1]) S.settings.name = sd[1][1];
+  await saveSettings();
+  return { nd, nr, nm };
+}
+
+/* ================= views ================= */
+function renderBar() {
+  const T = [['home', '🏠', 'ホーム'], ['fuel', '⛽', '給油'], ['maint', '🔧', '整備'], ['hist', '📒', '履歴'], ['set', '⚙️', '設定']];
+  $('#bar').innerHTML = T.map(t => '<button data-tab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '"><span class="i">' + t[1] + '</span>' + t[2] + '</button>').join('');
+}
+function daysSince(iso) { return iso ? Math.floor((Date.now() - new Date(iso)) / 86400000) : null; }
+function alerts() {
+  const a = [], od = openDay(), lo = lastOdo();
+  if (od && od.date !== ymd(new Date())) a.push({ c: 'bad', t: '⚠ ' + mdw(od.date) + ' の帰宅が未記録です(出発 ' + od.startOdo + 'km)', b: '補完', act: 'editDay', id: od.id });
+  const fin = sortedDays().filter(d => d.startOdo != null && d.endOdo != null && !d.imported);
+  const gaps = [];
+  for (let i = 1; i < fin.length; i++) { const g = fin[i].startOdo - fin[i - 1].endOdo; if (g > 5 && ymd(new Date(Date.now() - 30 * 86400000)) <= fin[i].date) gaps.push({ g, a: fin[i - 1], b: fin[i] }); }
+  gaps.slice(-2).forEach(x => a.push({ c: 'warn', t: '記録外の走行 ' + x.g + 'km(' + mdw(x.a.date) + '帰宅〜' + mdw(x.b.date) + '出発)。給油・私用・記録漏れを確認', b: '確認', act: 'editDay', id: x.b.id }));
+  const ms = maintStatus();
+  if (ms.oil.rec && ms.oil.due) a.push({ c: 'warn', t: '🛢 オイル交換の目安です(前回から ' + (ms.oil.km != null ? nf(ms.oil.km) + 'km' : '') + ' / ' + ms.oil.months + 'か月)', b: '記録', act: 'newMaint' });
+  if (ms.tire.rec && ms.tire.due) a.push({ c: 'warn', t: '🛞 タイヤのローテーション目安(前回から ' + nf(ms.tire.sinceRot) + 'km)', b: '記録', act: 'newMaint' });
+  if (ms.cool.rec && ms.cool.due) a.push({ c: 'warn', t: '💧 クーラント点検から ' + ms.cool.days + '日経過', b: '記録', act: 'newMaint' });
+  const pend = S.photos.filter(p => !p.uploaded).length;
+  if (pend && driveReady()) a.push({ c: 'warn', t: '📷 Drive未送信の写真が ' + pend + ' 枚あります', b: '送信', act: 'sendPhotos' });
+  if (!driveReady()) a.push({ c: 'warn', t: '☁ Google Drive未設定です。データは端末内のみで、端末故障・キャッシュ削除で失われます', b: '設定', act: 'goSet' });
+  else { const dd = daysSince(S.settings.lastDriveBackup); if (dd == null || dd >= 3) a.push({ c: 'bad', t: '☁ Driveへのバックアップが ' + (dd == null ? '未実施' : dd + '日前') + ' です', b: '今すぐ', act: 'driveBackup' }); }
+  const fd = daysSince(S.settings.lastFileBackup);
+  if (fd == null || fd >= 35) a.push({ c: 'warn', t: '💾 ファイル保存(Excel/JSON)が ' + (fd == null ? '未実施' : fd + '日前') + ' です。月1回、端末外に保存してください', b: '出力', act: 'goSet' });
+  return a;
+}
+function renderHome() {
+  const od = openDay(), lo = lastOdo(), ym = ymd(new Date()).slice(0, 7);
+  let h = '<h1>🚐 軽貨物 運行管理</h1>';
+  h += '<div class="card"><div class="k">現在のオドメーター</div><div class="v">' + (lo != null ? nf(lo) + ' km' : '未設定') + '</div>';
+  if (lo == null) h += '<div class="hint warn">設定タブで現在のオドメーターを入れるか、既存のExcelを取り込んでください。</div>';
+  h += '</div>';
+  if (od) h += '<div class="card"><div class="k">運行中(' + mdw(od.date) + ')</div><div style="font-size:18px;font-weight:700;margin:4px 0 12px">出発 ' + od.startAt.slice(11) + ' / ' + nf(od.startOdo) + ' km' + (od.alcohol ? '<span class="tag a">アルコールOK</span>' : '') + '</div><button class="btn primary big" data-act="endDay">🏠 帰宅を記録</button></div>';
+  else h += '<div class="card"><button class="btn primary big" data-act="startDay">🚐 出発を記録(自宅を出る)</button></div>';
+  h += '<div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="newRefuel">⛽ 給油を記録</button><button class="btn" data-act="newMaint">🔧 整備を記録</button></div>';
+  for (const a of alerts()) h += '<div class="alert ' + a.c + '"><span>' + esc(a.t) + '</span>' + (a.b ? '<button class="btn small" data-act="' + a.act + '" data-id="' + esc(a.id || '') + '">' + a.b + '</button>' : '') + '</div>';
+  const fin = sortedDays().filter(d => d.endAt).slice(-5).reverse();
+  h += '<h2>直近の運行</h2><div class="card list">' + (fin.length ? fin.map(dayItem).join('') : '<div class="hint">まだ記録がありません</div>') + '</div>';
+  const mDays = S.days.filter(d => d.date.startsWith(ym) && dayKm(d) != null);
+  const km = mDays.reduce((s, d) => s + dayKm(d), 0), mins = mDays.reduce((s, d) => s + (dayMin(d) || 0), 0);
+  const fu = S.refuels.filter(r => r.date.startsWith(ym)); const eco = economy();
+  const cost = fu.reduce((s, r) => s + (r.amount || 0), 0);
+  const ec = fu.map(r => eco[r.id]).filter(Boolean); const ekm = ec.reduce((s, e) => s + e.km, 0), el = ec.reduce((s, e) => s + e.liters, 0);
+  h += '<h2>' + ym.replace('-', '年') + '月の集計</h2><div class="grid2"><div class="stat"><div class="k">稼働日数</div><div class="v">' + mDays.length + ' 日</div></div><div class="stat"><div class="k">走行距離</div><div class="v">' + nf(km) + ' km</div></div><div class="stat"><div class="k">稼働時間</div><div class="v">' + dur(mins) + '</div></div><div class="stat"><div class="k">燃料費 / 平均燃費</div><div class="v">' + nf(cost) + '円<br><span style="font-size:14px">' + (el ? nf(ekm / el, 1) + ' km/L' : '–') + '</span></div></div></div>';
+  return h;
+}
+function dayItem(d) {
+  const km = dayKm(d), m = dayMin(d);
+  return '<div class="it" data-act="editDay" data-id="' + esc(d.id) + '"><div class="l"><div class="t">' + mdw(d.date) + (d.alcohol ? '<span class="tag a">酒OK</span>' : '') + '</div><div class="s">' + (d.startAt ? d.startAt.slice(11) : '–') + ' → ' + (d.endAt ? d.endAt.slice(11) : '–') + ' / ' + (d.startOdo != null ? nf(d.startOdo) + '→' + nf(d.endOdo) : '') + '</div></div><div class="r">' + (km != null ? nf(km) + ' km' : '–') + '<div class="s">' + dur(m) + '</div></div></div>';
+}
+function refuelItem(f) {
+  const e = economy()[f.id]; const np = S.photos.filter(p => p.refId === f.id).length;
+  return '<div class="it" data-act="editRefuel" data-id="' + esc(f.id) + '"><div class="l"><div class="t">' + mdw(f.date) + ' ' + esc(f.station || '') + (f.full ? '' : '<span class="tag">継足し</span>') + '</div><div class="s">' + nf(f.odo) + 'km / ' + nf(f.liters, 2) + 'L × ' + nf(f.price) + '円' + (np ? ' / 📷' + np : '') + '</div></div><div class="r">' + nf(f.amount) + '円<div class="s">' + (e ? nf(e.kmpl, 1) + ' km/L' : '–') + '</div></div></div>';
+}
+function maintItem(m) {
+  const np = S.photos.filter(p => p.refId === m.id).length;
+  return '<div class="it" data-act="editMaint" data-id="' + esc(m.id) + '"><div class="l"><div class="t">' + esc(m.title || maintTitle(m)) + '</div><div class="s">' + mdw(m.date) + ' / ' + (m.odo != null ? nf(m.odo) + 'km' : '') + ' ' + esc(m.shop || '') + (np ? ' 📷' + np : '') + '</div></div><div class="r">' + (m.cost != null ? nf(m.cost) + '円' : '') + '</div></div>';
+}
+function renderFuel() {
+  const list = S.refuels.slice().sort((a, b) => (b.at || b.date).localeCompare(a.at || a.date));
+  const eco = economy(); const recent = list.slice(0, 10).map(r => eco[r.id]).filter(Boolean);
+  const avg = recent.length ? recent.reduce((s, e) => s + e.km, 0) / recent.reduce((s, e) => s + e.liters, 0) : null;
+  let h = '<h1>⛽ 給油</h1><button class="btn primary big" data-act="newRefuel">⛽ 給油を記録(レシート撮影)</button>';
+  h += '<div class="card" style="margin-top:12px"><div class="k">直近10回の平均燃費(満タン法)</div><div class="v">' + (avg ? nf(avg, 1) + ' km/L' : '–') + '</div></div>';
+  h += '<div class="card list">' + (list.length ? list.slice(0, 30).map(refuelItem).join('') : '<div class="hint">まだ記録がありません</div>') + '</div>';
+  return h + '<small class="note">燃費 = 前回の満タンからの走行距離 ÷ その間に給油した合計量。満タンでない給油は、次の満タン給油時にまとめて計算されます。</small>';
+}
+function meterHtml(ratio) { const p = Math.min(100, Math.round(ratio * 100)); return '<div class="meter ' + (ratio >= 1 ? 'bad' : ratio >= .8 ? 'warn' : '') + '"><i style="width:' + p + '%"></i></div>'; }
+function renderMaint() {
+  const s = maintStatus(), st = S.settings; let h = '<h1>🔧 整備</h1><button class="btn primary big" data-act="newMaint">🔧 整備を記録(写真つき)</button>';
+  h += '<h2>オイル交換</h2><div class="card">';
+  if (s.oil.rec) h += '<div class="k">前回 ' + mdw(s.oil.rec.date) + ' / ' + nf(s.oil.rec.odo) + ' km</div><div class="v">' + (s.oil.km != null ? nf(s.oil.km) + ' km' : '–') + ' <span style="font-size:14px;font-weight:600;color:var(--sub)">走行 / ' + s.oil.months + 'か月</span></div>' + meterHtml(s.oil.ratio) + '<div class="hint ' + (s.oil.due ? 'warn' : '') + '">目安 ' + nf(st.oilKm) + 'km または ' + st.oilMonths + 'か月' + (s.oil.km != null ? ' / あと ' + nf(Math.max(0, st.oilKm - s.oil.km)) + 'km' : '') + '</div>'; else h += '<div class="hint">オイル交換の記録がありません</div>';
+  h += '</div><h2>タイヤ</h2><div class="card">';
+  if (s.tire.rec) {
+    h += '<div class="k">装着中</div><div class="v">' + (s.tire.season ? s.tire.season + 'タイヤ' : '–') + '</div>';
+    h += '<div class="hint">装着: ' + (s.tire.mount ? mdw(s.tire.mount.date) + ' / ' + nf(s.tire.mount.odo) + 'km' : '–') + '<br>前回ローテーション/装着から: ' + (s.tire.sinceRot != null ? nf(s.tire.sinceRot) + 'km' : '–') + '(目安 ' + nf(st.rotKm) + 'km)</div>';
+    if (s.tire.sinceRot != null) h += meterHtml(s.tire.sinceRot / st.rotKm);
+    if (s.tire.groove) { const g = s.tire.groove.detail; h += '<div class="hint">溝(' + mdw(s.tire.groove.date) + ') 前左' + (g.gFL || '-') + ' 前右' + (g.gFR || '-') + ' 後左' + (g.gRL || '-') + ' 後右' + (g.gRR || '-') + ' mm</div>'; }
+  } else h += '<div class="hint">タイヤの記録がありません(整備記録→タイヤ)</div>';
+  h += '</div><h2>クーラント</h2><div class="card">';
+  if (s.cool.rec) { const d = s.cool.rec.detail || {}; h += '<div class="k">前回 ' + mdw(s.cool.rec.date) + '(' + (d.cAction || '点検') + ')</div><div class="v">' + esc(d.cLevel || '–') + '</div><div class="hint ' + (s.cool.due ? 'warn' : '') + '">' + s.cool.days + '日経過(目安 ' + st.coolantDays + '日)</div>'; } else h += '<div class="hint">クーラントの記録がありません</div>';
+  h += '</div><h2>整備履歴</h2><div class="card list">' + (S.maint.length ? S.maint.slice().sort((a, b) => byDateOdo(b, a)).slice(0, 40).map(maintItem).join('') : '<div class="hint">まだ記録がありません</div>') + '</div>';
+  return h;
+}
+function renderHist() {
+  let h = '<h1>📒 履歴</h1><div class="seg">' + [['days', '運行'], ['fuel', '給油'], ['maint', '整備']].map(x => '<button data-hv="' + x[0] + '" class="' + (hview === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+  if (hview === 'days') { h += '<button class="btn" data-act="addPastDay" style="width:100%;margin-bottom:10px">＋ 過去日の運行を追加</button><div class="card list">' + (S.days.length ? sortedDays().reverse().slice(0, 120).map(dayItem).join('') : '<div class="hint">記録がありません</div>') + '</div><small class="note">最新120件を表示。全件はExcel出力で確認できます。</small>'; }
+  if (hview === 'fuel') h += '<div class="card list">' + (S.refuels.length ? S.refuels.slice().sort((a, b) => (b.at || b.date).localeCompare(a.at || a.date)).slice(0, 120).map(refuelItem).join('') : '<div class="hint">記録がありません</div>') + '</div>';
+  if (hview === 'maint') h += '<div class="card list">' + (S.maint.length ? S.maint.slice().sort((a, b) => byDateOdo(b, a)).map(maintItem).join('') : '<div class="hint">記録がありません</div>') + '</div>';
+  return h;
+}
+function renderSet() {
+  const st = S.settings, pend = S.photos.filter(p => !p.uploaded).length;
+  const lb = x => x ? new Date(x).toLocaleString('ja-JP') : '未実施';
+  let h = '<h1>⚙️ 設定・データ保全</h1>';
+  h += '<div class="card"><b>データの保全状況</b>';
+  h += '<div class="hint">端末内(IndexedDB): 運行' + S.days.length + ' / 給油' + S.refuels.length + ' / 整備' + S.maint.length + ' / 写真' + S.photos.length + '<span id="persistState"></span></div>';
+  h += '<div class="hint">Driveバックアップ: ' + lb(st.lastDriveBackup) + '<br>ファイル保存(Excel/JSON): ' + lb(st.lastFileBackup) + '<br>Drive未送信の写真: ' + pend + '枚</div>';
+  h += '<div class="grid2" style="margin-top:10px"><button class="btn primary" data-act="driveBackup">☁ Driveへ完全バックアップ</button><button class="btn" data-act="exportXlsx">📊 Excel出力</button><button class="btn" data-act="exportJson">💾 JSON保存</button><button class="btn" data-act="sendPhotos">📷 写真をDriveへ</button></div>';
+  h += '<small class="note">10年の保存に備え、①端末内 ②Google Drive(JSONは最新+月別、Excelは最新+年別)③手元のファイル の3か所に持つ運用です。JSON/Excel/JPEGはいずれも公開仕様の形式で、このアプリが無くても読めます。</small></div>';
+  h += '<div class="card"><b>氏名(Excelの「氏名」列)</b><input id="s_name" value="' + esc(st.name) + '" placeholder="例: 山田 太郎"></div>';
+  h += '<div class="card"><b>オドメーターの初期値</b><label class="f">現在のオドメーター(km)</label><input id="s_base" inputmode="numeric" value="' + esc(st.baseOdo == null ? '' : st.baseOdo) + '"><label class="f">最後に満タン給油した時のオドメーター(km)</label><input id="s_basef" inputmode="numeric" value="' + esc(st.baseFullOdo == null ? '' : st.baseFullOdo) + '"><small class="note">Excelを取り込めば自動で分かるため、取り込まない場合だけ入力。</small></div>';
+  h += '<div class="card"><b>既存のExcelを取り込む</b><small class="note">「運行記録」「給油ST」「メンテナンス」シートを読み込みます(何度実行しても重複しません)。</small><input type="file" id="s_xlsx" accept=".xlsx" style="margin-top:8px"></div>';
+  h += '<div class="card"><b>整備の目安</b><div class="grid2"><div><label class="f">オイル(km)</label><input id="s_oilkm" inputmode="numeric" value="' + st.oilKm + '"></div><div><label class="f">オイル(か月)</label><input id="s_oilmo" inputmode="numeric" value="' + st.oilMonths + '"></div><div><label class="f">ローテ(km)</label><input id="s_rot" inputmode="numeric" value="' + st.rotKm + '"></div><div><label class="f">クーラント点検(日)</label><input id="s_cool" inputmode="numeric" value="' + st.coolantDays + '"></div></div></div>';
+  h += '<div class="card"><b>Google Drive(写真・バックアップの保存先)</b><label class="f">OAuth クライアントID</label><input id="s_cid" value="' + esc(st.clientId) + '" placeholder="xxxx.apps.googleusercontent.com" autocapitalize="off"><label class="f">保存先フォルダ名(マイドライブ直下に自動作成)</label><input id="s_fname" value="' + esc(st.folderName) + '"><label class="f">既存フォルダのID(任意・指定すると広い権限で接続)</label><input id="s_fid" value="' + esc(st.folderId) + '" autocapitalize="off"><button class="btn" data-act="testDrive" style="width:100%;margin-top:10px">接続テスト</button><small class="note">フォルダ構成: ' + esc(st.folderName) + ' / 給油レシート・整備写真(年別) / バックアップ</small></div>';
+  h += '<div class="card"><b>端末を変えるとき</b><ol style="padding-left:20px;margin:8px 0;font-size:14px"><li>旧端末: 「Driveへ完全バックアップ」(未送信の写真も送られます)</li><li>新端末: アプリを開き、下の設定コードを貼り付けて「反映」</li><li>新端末: 「Driveから復元」</li></ol><label class="f">設定コード(新端末に貼り付け)</label><div class="code" id="s_code">' + (st.clientId ? esc(settingsCode()) : '(Client ID設定後に表示)') + '</div><div class="grid2" style="margin-top:8px"><button class="btn small" data-act="copyCode">コードをコピー</button><button class="btn small" data-act="pasteCode">コードを貼り付けて反映</button></div><div class="grid2" style="margin-top:10px"><button class="btn" data-act="driveRestore">☁ Driveから復元</button><button class="btn" data-act="fileRestore">💾 JSONファイルから復元</button></div><input type="file" id="s_json" accept=".json" hidden><small class="note">Googleを使わない場合は、旧端末の「JSON保存」→新端末の「JSONファイルから復元」でも移行できます(写真はDrive未送信分が移りません)。</small></div>';
+  h += '<button class="btn primary big" data-act="saveSet">設定を保存</button>';
+  h += '<small class="note">データ診断: <a href="#" data-act="diag">整合性チェック</a></small>';
+  return h;
+}
+function render() {
+  renderBar();
+  $('#view').innerHTML = { home: renderHome, fuel: renderFuel, maint: renderMaint, hist: renderHist, set: renderSet }[tab]();
+  if (tab === 'set' && navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => { const e = $('#persistState'); if (e) e.innerHTML = p ? ' <span class="tag a">永続化OK</span>' : ' <span class="tag">永続化未許可(ホーム画面に追加すると安定)</span>'; });
+}
+
+/* ================= forms ================= */
+function warnLow(d, id, v, label) { const lo = lastOdo(); if (lo != null && v < lo) return confirm(label + ' ' + v + 'km は、これまでの最大値 ' + lo + 'km より小さい値です。このまま保存しますか?'); return true; }
+function bindFormCommon(d) {
+  d.addEventListener('click', e => { const b = e.target.closest('[data-mic]'); if (b) listenNumber(d.querySelector('#' + b.dataset.mic)); });
+}
+function startDay(existing) {
+  const lo = lastOdo();
+  modal('🚐 出発を記録', '<label class="f">出発時のオドメーター (km)</label>' + numInput('o', lo != null ? String(lo) : '', false, '') + '<div class="hint" id="gap"></div><label class="f">出発時刻</label><input type="time" id="t" value="' + hmOf(new Date()) + '"><label class="chk"><input type="checkbox" id="alc">アルコールチェック実施(異常なし)</label>', {
+    onMount: d => { bindFormCommon(d); const o = d.querySelector('#o'); o.addEventListener('input', () => { const v = Number(o.value); const g = d.querySelector('#gap'); if (lo != null && v) { const diff = v - lo; g.textContent = diff === 0 ? '前回記録と一致 ✔' : diff > 0 ? '前回記録から +' + diff + 'km(記録外の走行)' : '前回記録より ' + diff + 'km 小さい値です'; g.className = 'hint ' + (diff === 0 ? 'ok' : Math.abs(diff) > 5 ? 'warn' : ''); } }); setTimeout(() => o.focus(), 150); },
+    onSave: async d => {
+      const o = numOf(d, 'o'); if (!o) { toast('オドメーターを入力してください'); return false; } if (!warnLow(d, 'o', o, '出発')) return false;
+      const date = ymd(new Date()); let id = date, k = 1; while (S.days.find(x => x.id === id)) id = date + '#' + (++k);
+      await saveRec('days', S.days, { id, date, name: S.settings.name, startAt: date + 'T' + val(d, 't'), startOdo: o, alcohol: d.querySelector('#alc').checked, endAt: null, endOdo: null });
+      toast('出発を記録しました'); render(); autoDrive();
+    }
+  });
+}
+function endDay() {
+  const od = openDay(); if (!od) return toast('運行中の記録がありません');
+  modal('🏠 帰宅を記録', '<div class="hint">出発 ' + mdw(od.date) + ' ' + od.startAt.slice(11) + ' / ' + nf(od.startOdo) + ' km</div><label class="f">帰宅時のオドメーター (km)</label>' + numInput('o', String(od.startOdo), false, '') + '<label class="f">帰宅時刻</label><input type="time" id="t" value="' + hmOf(new Date()) + '"><div class="card" style="margin-top:12px" id="pv"><div class="k">今日の運行</div><div class="v">–</div></div>', {
+    onMount: d => {
+      bindFormCommon(d); const o = d.querySelector('#o'), t = d.querySelector('#t');
+      const upd = () => { const v = Number(o.value); const endAt = endIso(od, t.value); const m = minBetween(od.startAt, endAt); d.querySelector('#pv').innerHTML = '<div class="k">今日の運行</div><div class="v">' + (v >= od.startOdo ? nf(v - od.startOdo) + ' km' : '–') + ' / ' + dur(m) + '</div>' + (v && v < od.startOdo ? '<div class="hint bad">出発時より小さい値です</div>' : ''); };
+      o.addEventListener('input', upd); t.addEventListener('input', upd); upd(); setTimeout(() => { o.focus(); o.select(); }, 150);
+    },
+    onSave: async d => {
+      const o = numOf(d, 'o'); if (!o || o < od.startOdo) { toast('帰宅時のオドメーターは出発時以上にしてください'); return false; }
+      if (o - od.startOdo > 600 && !confirm('走行距離が ' + (o - od.startOdo) + 'km です。間違いありませんか?')) return false;
+      od.endOdo = o; od.endAt = endIso(od, val(d, 't')); await saveRec('days', S.days, od);
+      toast('帰宅を記録: ' + (o - od.startOdo) + 'km / ' + dur(minBetween(od.startAt, od.endAt))); render(); autoDrive();
+    }
+  });
+}
+function endIso(od, time) { const n = new Date(); let date = ymd(n); let iso = date + 'T' + time; if (iso < od.startAt) { const x = new Date(n.getTime() + 86400000); iso = ymd(x) + 'T' + time; } return iso; }
+function editDay(id, newPast) {
+  const x = id ? S.days.find(d => d.id === id) : { id: null, date: ymd(new Date()), startAt: '', endAt: '', startOdo: '', endOdo: '', alcohol: false };
+  if (!x) return;
+  modal(id ? '運行の編集 ' + mdw(x.date) : '過去日の運行を追加', '<label class="f">出発(日時)</label><input type="datetime-local" id="sa" value="' + esc(x.startAt || (x.date + 'T')) + '"><label class="f">出発オドメーター</label>' + numInput('so', '', false, x.startOdo == null ? '' : x.startOdo) + '<label class="f">帰宅(日時)</label><input type="datetime-local" id="ea" value="' + esc(x.endAt || '') + '"><label class="f">帰宅オドメーター</label>' + numInput('eo', '', false, x.endOdo == null ? '' : x.endOdo) + '<label class="chk"><input type="checkbox" id="alc"' + (x.alcohol ? ' checked' : '') + '>アルコールチェック実施</label>', {
+    onMount: bindFormCommon,
+    onDelete: id ? async () => { await delRec('days', S.days, id); render(); } : null,
+    onSave: async d => {
+      const sa = val(d, 'sa'), ea = val(d, 'ea'), so = numOf(d, 'so'), eo = numOf(d, 'eo');
+      if (!sa || so == null) { toast('出発の日時とオドメーターは必須です'); return false; }
+      if (ea && eo == null || !ea && eo != null) { toast('帰宅は日時とオドメーターを両方入れてください'); return false; }
+      if (eo != null && eo < so) { toast('帰宅オドメーターが出発より小さいです'); return false; }
+      if (ea && ea < sa) { toast('帰宅日時が出発より前です'); return false; }
+      const rec = id ? x : { id: sa.slice(0, 10), date: sa.slice(0, 10), name: S.settings.name };
+      if (!id) { let k = 1, base = rec.id; while (S.days.find(z => z.id === rec.id)) rec.id = base + '#' + (++k); }
+      Object.assign(rec, { startAt: sa, startOdo: so, endAt: ea || null, endOdo: eo, alcohol: d.querySelector('#alc').checked, date: sa.slice(0, 10) });
+      await saveRec('days', S.days, rec); render(); autoDrive();
+    }
+  });
+}
+
+/* --- refuel --- */
+async function editRefuel(id) {
+  const x = id ? S.refuels.find(r => r.id === id) : null;
+  const tmp = []; let gps = null;
+  const names = {}; S.refuels.forEach(r => { if (r.station) names[r.station] = (names[r.station] || 0) + 1; });
+  const top = Object.keys(names).sort((a, b) => names[b] - names[a]).slice(0, 6);
+  const f = x || { at: nowLocal(), odo: lastOdo() || '', liters: '', full: true, price: '', amount: '', station: '', note: '' };
+  const existing = x ? S.photos.filter(p => p.refId === x.id).map(p => p.id) : [];
+  const body = '<label class="f">日時</label><input type="datetime-local" id="at" value="' + esc(f.at) + '"><label class="f">オドメーター (km)</label>' + numInput('odo', '', false, f.odo == null ? '' : f.odo)
+    + '<label class="f">給油量 (L)</label>' + numInput('lit', '例 24.25', true, f.liters) + '<label class="chk"><input type="checkbox" id="full"' + (f.full ? ' checked' : '') + '>満タン給油(燃費計算の基準になります)</label>'
+    + '<label class="f">レシート</label><div class="row"><label class="btn">📷 撮影<input type="file" accept="image/*" capture="environment" id="ph1" hidden></label><label class="btn">🖼 アルバム<input type="file" accept="image/*" id="ph2" hidden></label></div><div class="thumbs" id="thumbs">' + thumbsHtml(existing) + '</div><div class="prog" id="prog" hidden><i></i></div><div class="hint" id="ocrmsg"></div><button type="button" class="btn small" id="ocrbtn" hidden style="margin-top:6px">🔍 レシートをもう一度読み取る</button>'
+    + '<label class="f">単価 (円/L)</label><input class="num" id="price" inputmode="decimal" value="' + esc(f.price) + '"><label class="f">支払金額 (円)</label><input class="num" id="amount" inputmode="numeric" value="' + esc(f.amount) + '"><label class="f">給油場所</label><input id="station" list="stl" value="' + esc(f.station) + '" placeholder="例: エネオス○○SS"><datalist id="stl">' + top.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist><div class="chips" id="stchips">' + top.map(n => '<button type="button" class="chip" data-st="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div><div class="hint" id="gpsmsg"></div>'
+    + '<div class="card" style="margin-top:12px" id="calc"></div><label class="f">メモ</label><input id="note" value="' + esc(f.note || '') + '">';
+  modal(x ? '給油の編集' : '⛽ 給油を記録', body, {
+    onDelete: x ? async () => { for (const p of S.photos.filter(p => p.refId === x.id)) await removePhoto(p.id); await delRec('refuels', S.refuels, x.id); render(); } : null,
+    onMount: d => {
+      bindFormCommon(d); hydrateThumbs(d);
+      const el = id => d.querySelector('#' + id);
+      ['price', 'amount'].forEach(k => el(k).addEventListener('input', e => { if (e.isTrusted) el(k).dataset.m = '1'; }));
+      const calc = () => {
+        const lit = Number(el('lit').value), p = Number(el('price').value), a = Number(el('amount').value);
+        if (lit > 0 && p > 0 && !el('amount').dataset.m) el('amount').value = Math.ceil(lit * p - 1e-9);
+        else if (lit > 0 && a > 0 && !el('price').dataset.m && (!(p > 0) || el('price').dataset.auto === '1')) { el('price').value = Math.round(a / lit); el('price').dataset.auto = '1'; }
+        const odo = Number(el('odo').value), full = el('full').checked; let msg = '';
+        if (odo > 0 && lit > 0) {
+          const others = S.refuels.filter(r => !x || r.id !== x.id).concat([{ id: '__new', odo, liters: lit, full, at: el('at').value }]);
+          const e = calcEconomy(others, S.settings.baseFullOdo)['__new'];
+          msg = e ? '<div class="k">燃費(満タン法)</div><div class="v">' + nf(e.kmpl, 1) + ' km/L</div><div class="hint">' + nf(e.km) + 'km ÷ ' + nf(e.liters, 2) + 'L</div>' : '<div class="k">燃費</div><div class="hint">' + (full ? '前回の満タン給油の記録がないため計算できません' : '満タンではないため、次の満タン給油時にまとめて計算します') + '</div>';
+        } else msg = '<div class="k">燃費</div><div class="hint">オドメーターと給油量を入れると自動計算します</div>';
+        const lo = lastOdo(); if (odo > 0 && lo != null && odo < lo - 0 && !x) msg += '<div class="hint warn">オドメーターが最大値 ' + nf(lo) + 'km より小さい値です</div>';
+        el('calc').innerHTML = msg;
+      };
+      ['odo', 'lit', 'price', 'amount', 'full', 'at'].forEach(k => el(k).addEventListener('input', calc)); el('full').addEventListener('change', calc); calc();
+      d.querySelector('#stchips').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) { el('station').value = b.dataset.st; } });
+      const addPhoto = file => { const job = addPhoto0(file); d._jobs = (d._jobs || []).concat(job); return job; };
+      const addPhoto0 = async file => {
+        if (!file) return; try { const s = await shrink(file); const t = { id: uid(), blob: s.blob, w: s.w, h: s.h, url: URL.createObjectURL(s.blob) }; tmp.push(t);
+          const th = document.createElement('div'); th.className = 'th'; th.innerHTML = '<img src="' + t.url + '"><span class="st">新規</span><button type="button" class="rm" data-rm="' + t.id + '">×</button>'; el('thumbs').appendChild(th); el('ocrbtn').hidden = false; ocr(t);
+        } catch (e) { toast('写真を追加できません: ' + e.message); }
+      };
+      el('ph1').onchange = e => { addPhoto(e.target.files[0]); e.target.value = ''; }; el('ph2').onchange = e => { addPhoto(e.target.files[0]); e.target.value = ''; };
+      el('thumbs').addEventListener('click', e => { const rm = e.target.closest('[data-rm]'); if (rm) { const i = tmp.findIndex(t => t.id === rm.dataset.rm); if (i >= 0) tmp.splice(i, 1); rm.parentElement.remove(); return; } const th = e.target.closest('.th[data-pid]'); if (th) viewPhoto(th.dataset.pid); });
+      async function ocr(t) {
+        t = t || tmp[tmp.length - 1]; if (!t) return toast('先にレシートを撮影してください');
+        const pg = el('prog'), msg = el('ocrmsg'); pg.hidden = false; pg.firstElementChild.style.width = '3%'; msg.className = 'hint'; msg.textContent = '読み取りの準備中…(初回のみ日本語辞書をダウンロードします)';
+        try {
+          const text = await runOcr(t.blob, m => { pg.firstElementChild.style.width = Math.max(3, Math.round(m.progress * 100)) + '%'; msg.textContent = '読み取り中… ' + (m.status || '') + ' ' + Math.round(m.progress * 100) + '%'; });
+          const r = parseReceipt(text); t.text = text; const filled = [];
+          if (r.price != null && !el('price').dataset.m) { el('price').value = r.price; el('price').dataset.m = '1'; filled.push('単価'); }
+          if (r.amount != null && !el('amount').dataset.m) { el('amount').value = r.amount; el('amount').dataset.m = '1'; filled.push('金額'); }
+          const typed = Number(el('lit').value);
+          if (r.liters != null) { if (!(typed > 0)) { el('lit').value = r.liters; filled.push('給油量'); } else if (Math.abs(typed - r.liters) > 0.05) { msg.className = 'hint warn'; msg.textContent = '⚠ 給油量が違います(入力 ' + typed + 'L / レシート ' + r.liters + 'L)。確認してください。'; } }
+          if (r.station && !el('station').value) { el('station').value = r.station; filled.push('場所'); }
+          if (r.date && !x) { const cur = el('at').value; el('at').value = r.date + 'T' + (cur.slice(11) || '12:00'); filled.push('日付'); }
+          if (msg.className.indexOf('warn') < 0) {
+            if (!filled.length) { msg.className = 'hint warn'; msg.textContent = '読み取れませんでした。写真を明るく・真上から撮り直すか、手入力してください。'; }
+            else { msg.className = 'hint ' + (r.consistent ? 'ok' : 'warn'); msg.textContent = '読み取り: ' + filled.join('・') + (r.consistent ? '(給油量×単価=金額 が一致 ✔)' : ' — 数値の整合が取れていません。必ずレシートと見比べてください') + (r.derivedPrice ? '(単価は金額÷給油量から算出)' : ''); }
+          }
+          calc();
+        } catch (e) { msg.className = 'hint bad'; msg.textContent = '読み取りに失敗: ' + e.message + '(手入力で続けられます)'; }
+        pg.hidden = true;
+      }
+      el('ocrbtn').onclick = () => ocr(); if (existing.length) el('ocrbtn').hidden = true;
+      if (!x && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => {
+        gps = { lat: p.coords.latitude, lng: p.coords.longitude };
+        const near = S.refuels.filter(r => r.lat != null && Math.abs(r.lat - gps.lat) < 0.0018 && Math.abs(r.lng - gps.lng) < 0.0022)[0];
+        if (near && !el('station').value) { el('station').value = near.station; el('gpsmsg').textContent = '📍 現在地から「' + near.station + '」を自動選択しました'; }
+      }, () => { }, { timeout: 6000, maximumAge: 60000 });
+    },
+    onSave: async d => {
+      await Promise.all(d._jobs || []);
+      const v = id2 => d.querySelector('#' + id2);
+      const odo = numOf(d, 'odo'), lit = Number(v('lit').value), price = Number(v('price').value) || null, amount = Number(v('amount').value) || (price ? Math.ceil(lit * price) : null);
+      if (!odo || !(lit > 0)) { toast('オドメーターと給油量は必須です'); return false; }
+      if (!x && !warnLow(d, 'odo', odo, '給油時')) return false;
+      if (price && amount && Math.abs(Math.ceil(lit * price) - amount) > 3 && Math.abs(Math.floor(lit * price) - amount) > 3 && !confirm('給油量×単価(' + Math.round(lit * price) + '円)と支払金額(' + amount + '円)が合いません。このまま保存しますか?')) return false;
+      const rec = x || { id: uid() };
+      const at = v('at').value || nowLocal();
+      Object.assign(rec, { at, date: at.slice(0, 10), odo, liters: lit, full: v('full').checked, price, amount, station: v('station').value.trim(), note: v('note').value.trim() });
+      if (gps && !rec.lat) { rec.lat = gps.lat; rec.lng = gps.lng; }
+      await saveRec('refuels', S.refuels, rec);
+      if (tmp.length) { await persistPhotos(tmp, 'fuel', rec.id, '給油', odo, rec.date); }
+      tmp.forEach(t => URL.revokeObjectURL(t.url));
+      toast('給油を記録しました'); render(); autoDrive();
+    }
+  });
+}
+
+/* --- maintenance --- */
+const MT = [['oil', '🛢 オイル'], ['tire', '🛞 タイヤ'], ['coolant', '💧 クーラント'], ['other', '🔧 その他']];
+function mtFields(type, dt, m) {
+  const sel = (id, opts, cur) => '<select id="' + id + '">' + opts.map(o => '<option' + (o === cur ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
+  const v = k => esc(dt[k] == null ? '' : dt[k]);
+  if (type === 'oil') return '<label class="f">オイルの種類</label><input id="oilKind" value="' + esc(dt.oilKind || S.settings.lastOilKind || '5W-30') + '"><label class="f">入れた量 (L)</label><input id="oilL" inputmode="decimal" value="' + v('oilL') + '"><label class="f">オイルエレメント</label>' + sel('elem', ['無', '有'], dt.elem || '無');
+  if (type === 'tire') return '<label class="f">作業内容</label>' + sel('tAction', ['冬タイヤに交換', '夏タイヤに交換', 'ローテーション', '新品交換', '空気圧調整', 'パンク修理', '溝の点検のみ'], dt.tAction || '冬タイヤに交換')
+    + '<label class="f">作業後に装着しているタイヤ</label>' + sel('tSeason', ['夏', '冬'], dt.tSeason || '冬') + '<label class="f">ローテーションの方法</label>' + sel('tRot', ['-', '前後入替', '左右クロス', 'ストレート入替'], dt.tRot || '-')
+    + '<label class="f">溝の深さ (mm) 前左 / 前右 / 後左 / 後右</label><div class="grid2"><input id="gFL" inputmode="decimal" placeholder="前左" value="' + v('gFL') + '"><input id="gFR" inputmode="decimal" placeholder="前右" value="' + v('gFR') + '"><input id="gRL" inputmode="decimal" placeholder="後左" value="' + v('gRL') + '"><input id="gRR" inputmode="decimal" placeholder="後右" value="' + v('gRR') + '"></div>'
+    + '<label class="f">空気圧 (kPa) 前 / 後</label><div class="grid2"><input id="pF" inputmode="decimal" placeholder="前" value="' + v('pF') + '"><input id="pR" inputmode="decimal" placeholder="後" value="' + v('pR') + '"></div>';
+  if (type === 'coolant') return '<label class="f">作業内容</label>' + sel('cAction', ['点検のみ', '補充', '全量交換'], dt.cAction || '点検のみ') + '<label class="f">リザーバータンクの量</label>' + sel('cLevel', ['MAX付近', 'MAX〜MINの間(適正)', 'MIN付近', 'MIN以下'], dt.cLevel || 'MAX〜MINの間(適正)') + '<label class="f">補充した量 (mL)</label><input id="cAdd" inputmode="numeric" value="' + v('cAdd') + '">';
+  return '<label class="f">内容</label><input id="title" value="' + esc(m && m.title || '') + '" placeholder="例: ワイパーゴム交換">';
+}
+async function editMaint(id) {
+  const x = id ? S.maint.find(m => m.id === id) : null; const tmp = [];
+  let type = x ? x.type : 'oil'; const m0 = x || { date: ymd(new Date()), odo: lastOdo() || '', detail: {}, cost: '', shop: '', note: '' };
+  const existing = x ? S.photos.filter(p => p.refId === x.id).map(p => p.id) : [];
+  const body = '<div class="chips" id="types">' + MT.map(t => '<button type="button" class="chip' + (t[0] === type ? ' on' : '') + '" data-ty="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><label class="f">日付</label><input type="date" id="date" value="' + esc(m0.date) + '"><label class="f">オドメーター (km)</label>' + numInput('odo', '', false, m0.odo == null ? '' : m0.odo) + '<div id="fields"></div><label class="f">写真(作業前後・オイルの量・タイヤの溝・レシートなど)</label><div class="row"><label class="btn">📷 撮影<input type="file" accept="image/*" capture="environment" id="ph1" hidden></label><label class="btn">🖼 アルバム<input type="file" accept="image/*" id="ph2" hidden></label></div><div class="thumbs" id="thumbs">' + thumbsHtml(existing) + '</div><label class="f">店舗・場所</label><input id="shop" value="' + esc(m0.shop || '') + '"><label class="f">費用 (円)</label><input id="cost" inputmode="numeric" value="' + esc(m0.cost == null ? '' : m0.cost) + '"><label class="f">メモ</label><input id="note" value="' + esc(m0.note || '') + '">';
+  modal(x ? '整備の編集' : '🔧 整備を記録', body, {
+    onDelete: x ? async () => { for (const p of S.photos.filter(p => p.refId === x.id)) await removePhoto(p.id); await delRec('maint', S.maint, x.id); render(); } : null,
+    onMount: d => {
+      bindFormCommon(d); hydrateThumbs(d);
+      const draw = () => { d.querySelector('#fields').innerHTML = mtFields(type, (x && x.type === type ? x.detail : {}) || {}, x); $$('#types .chip', d).forEach(c => c.classList.toggle('on', c.dataset.ty === type)); };
+      draw(); if (x) d.querySelector('#types').style.display = x.imported ? 'none' : '';
+      d.querySelector('#types').addEventListener('click', e => { const b = e.target.closest('[data-ty]'); if (b) { type = b.dataset.ty; draw(); } });
+      const addPhoto = file => { const job = addPhoto0(file); d._jobs = (d._jobs || []).concat(job); return job; };
+      const addPhoto0 = async file => { if (!file) return; try { const s = await shrink(file); const t = { id: uid(), blob: s.blob, w: s.w, h: s.h, url: URL.createObjectURL(s.blob) }; tmp.push(t); const th = document.createElement('div'); th.className = 'th'; th.innerHTML = '<img src="' + t.url + '"><span class="st">新規</span><button type="button" class="rm" data-rm="' + t.id + '">×</button>'; d.querySelector('#thumbs').appendChild(th); } catch (e) { toast('写真を追加できません: ' + e.message); } };
+      d.querySelector('#ph1').onchange = e => { addPhoto(e.target.files[0]); e.target.value = ''; }; d.querySelector('#ph2').onchange = e => { addPhoto(e.target.files[0]); e.target.value = ''; };
+      d.querySelector('#thumbs').addEventListener('click', e => { const rm = e.target.closest('[data-rm]'); if (rm) { const i = tmp.findIndex(t => t.id === rm.dataset.rm); if (i >= 0) tmp.splice(i, 1); rm.parentElement.remove(); return; } const th = e.target.closest('.th[data-pid]'); if (th) viewPhoto(th.dataset.pid); });
+    },
+    onSave: async d => {
+      await Promise.all(d._jobs || []);
+      const g = k => { const e = d.querySelector('#' + k); return e ? e.value.trim() : ''; };
+      const odo = numOf(d, 'odo'); if (!g('date')) { toast('日付を入れてください'); return false; }
+      const rec = x || { id: uid(), photoIds: [] };
+      let detail = {};
+      if (type === 'oil') detail = { oilKind: g('oilKind'), oilL: g('oilL'), elem: g('elem') };
+      if (type === 'tire') detail = { tAction: g('tAction'), tSeason: g('tSeason'), tRot: g('tRot'), gFL: g('gFL'), gFR: g('gFR'), gRL: g('gRL'), gRR: g('gRR'), pF: g('pF'), pR: g('pR') };
+      if (type === 'coolant') detail = { cAction: g('cAction'), cLevel: g('cLevel'), cAdd: g('cAdd') };
+      if (type === 'other' && !g('title')) { toast('内容を入力してください'); return false; }
+      if (x && x.imported && x.type === type) detail = Object.keys(detail).some(k => detail[k]) ? detail : x.detail;
+      const keepTitle = x && x.imported && x.type === type && type !== 'other';
+      Object.assign(rec, { type, date: g('date'), odo, detail, shop: g('shop'), cost: g('cost') === '' ? null : Number(g('cost').replace(/,/g, '')), note: g('note'), title: type === 'other' ? g('title') : (keepTitle ? x.title : null) });
+      if (!rec.title) rec.title = maintTitle(rec);
+      if (type === 'oil') { S.settings.lastOilKind = detail.oilKind || S.settings.lastOilKind; await saveSettings(); }
+      await saveRec('maint', S.maint, rec);
+      if (tmp.length) await persistPhotos(tmp, 'maint', rec.id, ({ oil: 'オイル', tire: 'タイヤ', coolant: 'クーラント', other: '整備' })[type], odo, rec.date);
+      tmp.forEach(t => URL.revokeObjectURL(t.url)); toast('整備を記録しました'); render(); autoDrive();
+    }
+  });
+}
+
+/* ================= actions ================= */
+async function diag() {
+  const msgs = [], fin = sortedDays().filter(d => d.startOdo != null && d.endOdo != null);
+  fin.forEach((d, i) => { if (d.endOdo < d.startOdo) msgs.push('運行 ' + d.date + ': 帰宅 < 出発'); if (i && d.startOdo < fin[i - 1].endOdo) msgs.push('運行 ' + d.date + ': 出発が前日帰宅より小さい'); if (d.startOdo > 0 && d.endOdo - d.startOdo > 600) msgs.push('運行 ' + d.date + ': 走行 ' + (d.endOdo - d.startOdo) + 'km(大きすぎる?)'); });
+  S.refuels.filter(r => !r.odo || !r.liters).forEach(r => msgs.push('給油 ' + r.date + ': オドメーターまたは給油量が空'));
+  const ids = new Set(S.photos.map(p => p.id)); [...S.refuels, ...S.maint].forEach(r => (r.photoIds || []).forEach(p => { if (!ids.has(p)) msgs.push('写真の紐付け切れ: ' + r.date); }));
+  modal('データ診断', msgs.length ? '<ul style="padding-left:18px">' + msgs.slice(0, 60).map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>' : '<div class="alert ok">問題は見つかりませんでした(運行' + S.days.length + ' / 給油' + S.refuels.length + ' / 整備' + S.maint.length + ')</div>', { noSave: true });
+}
+async function withBusy(label, fn) {
+  const d = modal(label, '<div class="hint" id="bz">処理中…</div><div class="prog"><i style="width:100%;opacity:.4"></i></div>', { noSave: true }); const bz = d.querySelector('#bz');
+  try { const r = await fn(t => bz.textContent = t); d.close_(); return r; } catch (e) { d.close_(); toast('失敗: ' + e.message, 6000); console.error(e); }
+}
+const actions = {
+  startDay, endDay, editDay: (id) => editDay(id), addPastDay: () => editDay(null, true), newRefuel: () => editRefuel(null), editRefuel, newMaint: () => editMaint(null), editMaint,
+  goSet: () => { tab = 'set'; render(); }, diag,
+  sendPhotos: async () => { const n = await withBusy('写真をDriveへ送信', async p => uploadPending((i, t) => p(i + ' / ' + t + ' 枚を送信中…'))); if (n != null) { toast(n + '枚をDriveへ送信しました'); render(); } },
+  driveBackup: async () => { const r = await withBusy('Driveへ完全バックアップ', async p => driveFullBackup((i, t) => p('写真 ' + i + ' / ' + t + ' を送信中…'))); if (r) { toast('バックアップ完了(運行' + r.counts.days + ' 給油' + r.counts.refuels + ' 整備' + r.counts.maint + ' / 写真送信' + r.sent + '枚' + (r.xlsxOk ? '' : ' / Excelは失敗') + ')', 5000); render(); } },
+  exportXlsx: async () => { try { await exportXlsx(); toast('Excelを出力しました'); render(); } catch (e) { toast('出力に失敗: ' + e.message, 5000); } },
+  exportJson: async () => { await exportJson(); toast('JSONを保存しました'); render(); },
+  testDrive: async () => { await readSettingsForm(true); const r = await withBusy('接続テスト', async () => { const id = await folderPath('バックアップ'); return id; }); if (r) toast('接続OK: フォルダ「' + S.settings.folderName + '」を確認しました', 4500); },
+  copyCode: async () => { try { await navigator.clipboard.writeText(settingsCode()); toast('設定コードをコピーしました'); } catch (e) { toast('コピーできません。コードを長押しして選択してください'); } },
+  pasteCode: async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { t = prompt('設定コードを貼り付けてください') || ''; } if (!t) return; try { applySettingsCode(t); await saveSettings(); toast('設定を反映しました(Client ID・フォルダ名)'); render(); } catch (e) { toast(e.message, 4500); } },
+  driveRestore: async () => { const merge = S.days.length + S.refuels.length + S.maint.length > 0; if (merge && !confirm('この端末には既にデータがあります。Driveのデータと統合(新しい方を採用)します。よろしいですか?')) return; const c = await withBusy('Driveから復元', async () => driveRestore(false)); if (c) { toast('復元しました: 運行' + (c.days || 0) + ' 給油' + (c.refuels || 0) + ' 整備' + (c.maint || 0) + ' 写真' + (c.photos || 0), 6000); render(); } },
+  fileRestore: () => $('#s_json').click(),
+  saveSet: async () => { await readSettingsForm(); toast('設定を保存しました'); render(); }
+};
+async function readSettingsForm(silent) {
+  const s = S.settings, g = id => { const e = $('#' + id); return e ? e.value.trim() : null; }, n = id => { const v = g(id); return v === null || v === '' ? null : Number(v.normalize('NFKC').replace(/,/g, '')); };
+  if ($('#s_name')) {
+    s.name = g('s_name'); s.baseOdo = n('s_base'); s.baseFullOdo = n('s_basef'); s.oilKm = n('s_oilkm') || 3000; s.oilMonths = n('s_oilmo') || 6; s.rotKm = n('s_rot') || 5000; s.coolantDays = n('s_cool') || 90;
+    const ncid = g('s_cid'), nfn = g('s_fname') || '軽貨物運行記録', nfi = g('s_fid');
+    if (ncid !== s.clientId || nfn !== s.folderName || nfi !== s.folderId) { s.driveIds = {}; DR.tok = null; }
+    s.clientId = ncid; s.folderName = nfn; s.folderId = nfi;
+  }
+  await saveSettings();
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  const hv = e.target.closest('[data-hv]'); if (hv) { hview = hv.dataset.hv; render(); return; }
+  const a = e.target.closest('[data-act]'); if (a && actions[a.dataset.act]) { e.preventDefault(); try { await actions[a.dataset.act](a.dataset.id || undefined); } catch (err) { toast('エラー: ' + err.message, 5000); console.error(err); } }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 's_xlsx' && e.target.files[0]) {
+    const f = e.target.files[0]; e.target.value = '';
+    const r = await withBusy('Excelを取り込み中', async () => importXlsx(f)); if (r) { toast('取り込み完了: 運行' + r.nd + ' / 給油' + r.nr + ' / 整備' + r.nm, 6000); render(); }
+  }
+  if (e.target.id === 's_json' && e.target.files[0]) {
+    const f = e.target.files[0]; e.target.value = '';
+    const r = await withBusy('JSONから復元中', async () => mergeBackup(JSON.parse(await f.text()), S.days.length + S.refuels.length + S.maint.length === 0 || confirm('この端末のデータを置き換えますか?(キャンセル=統合)')));
+    if (r) { toast('復元しました', 4000); render(); }
+  }
+});
+
+/* ================= boot ================= */
+(async function boot() {
+  try {
+    await loadAll();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+    render();
+    if (navigator.onLine) setTimeout(() => { loadXlsx().catch(() => { }); }, 4000);
+  } catch (e) { document.getElementById('view').innerHTML = '<div class="alert bad">起動に失敗しました: ' + esc(e.message) + '<br>ブラウザのデータ保存が無効な可能性があります(プライベートモードでは使えません)。</div>'; }
+})();
+</script>
+</body>
+</html>
