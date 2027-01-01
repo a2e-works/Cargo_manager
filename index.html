@@ -17,6 +17,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:16px;line-height:1.5}
 #app{max-width:640px;margin:0 auto;padding:12px 14px calc(88px + env(safe-area-inset-bottom))}
 h1{font-size:18px;margin:4px 0 10px}
+.mrow{padding:6px 0}.mrow+.mrow{border-top:1px solid var(--line,#e3e9e7)}.mrow .t{font-size:15px}.mrow .s{font-size:12px;color:var(--mute,#5c6b67);margin-top:2px}
 h2{font-size:15px;margin:18px 0 8px;color:var(--sub);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .k{color:var(--sub);font-size:12px}
@@ -77,7 +78,7 @@ small.note{color:var(--sub);display:block;margin-top:6px;font-size:12px}
 <script>
 /*PURE-START*/
 const SCHEMA = 1;
-const APP_VER = 'v1.1 (2027-01-01)';
+const APP_VER = 'v1.2 (2027-01-01)';
 const pad = n => String(n).padStart(2, '0');
 
 /* 日本語・全角・漢数字の数値を読む(音声入力用): "8万2902" "八万二千九百二" "二十四点二五" */
@@ -702,6 +703,7 @@ function renderHome() {
   else h += '<div class="card"><button class="btn primary big" data-act="startDay">🚐 出発を記録(自宅を出る)</button></div>';
   h += '<div class="grid2" style="margin-bottom:12px"><button class="btn" data-act="newRefuel">⛽ 給油を記録</button><button class="btn" data-act="newMaint">🔧 整備を記録</button></div>';
   for (const a of alerts()) h += '<div class="alert ' + a.c + '"><span>' + esc(a.t) + '</span>' + (a.b ? '<button class="btn small" data-act="' + a.act + '" data-id="' + esc(a.id || '') + '">' + a.b + '</button>' : '') + '</div>';
+  h += maintCard();
   const fin = sortedDays().filter(d => d.endAt).slice(-5).reverse();
   h += '<h2>直近の運行</h2><div class="card list">' + (fin.length ? fin.map(dayItem).join('') : '<div class="hint">まだ記録がありません</div>') + '</div>';
   const mDays = S.days.filter(d => d.date.startsWith(ym) && dayKm(d) != null);
@@ -711,6 +713,18 @@ function renderHome() {
   const ec = fu.map(r => eco[r.id]).filter(Boolean); const ekm = ec.reduce((s, e) => s + e.km, 0), el = ec.reduce((s, e) => s + e.liters, 0);
   h += '<h2>' + ym.replace('-', '年') + '月の集計</h2><div class="grid2"><div class="stat"><div class="k">稼働日数</div><div class="v">' + mDays.length + ' 日</div></div><div class="stat"><div class="k">走行距離</div><div class="v">' + nf(km) + ' km</div></div><div class="stat"><div class="k">稼働時間</div><div class="v">' + dur(mins) + '</div></div><div class="stat"><div class="k">燃料費 / 平均燃費</div><div class="v">' + nf(cost) + '円<br><span style="font-size:14px">' + (el ? nf(ekm / el, 1) + ' km/L' : '–') + '</span></div></div></div>';
   return h;
+}
+function maintCard() {
+  const ms = maintStatus(), lo = lastOdo(), st = S.settings; let rows = '';
+  const o = ms.oil.rec;
+  if (o) {
+    const nx = o.odo != null ? o.odo + st.oilKm : null, left = nx != null && lo != null ? nx - lo : null;
+    const pm = o.date.split('-').map(Number), tm = pm[1] - 1 + st.oilMonths, lim = (pm[0] + Math.floor(tm / 12)) + '-' + pad(tm % 12 + 1) + '-' + pad(pm[2]);
+    rows += '<div class="mrow"><div class="t">🛢 次回オイル交換 <b' + (ms.oil.due ? ' style="color:#b42318"' : '') + '>' + (nx != null ? nf(nx) + ' km' : '–') + '</b>' + (left != null ? '(' + (left >= 0 ? 'あと ' + nf(left) + ' km' : nf(-left) + ' km 超過') + ')' : '') + '</div><div class="s">前回交換 ' + o.date + (o.odo != null ? ' / ' + nf(o.odo) + ' km' : '') + ' ・期限の目安 ' + lim + '</div></div>';
+  } else rows += '<div class="mrow"><div class="t">🛢 次回オイル交換 –</div><div class="s">オイル交換の記録がありません</div></div>';
+  const c = ms.cool.rec;
+  rows += '<div class="mrow"><div class="t">💧 クーラント ' + (c ? '前回点検 ' + c.date + '(' + ms.cool.days + '日前)' : '–') + '</div>' + (c ? '' : '<div class="s">記録がありません</div>') + '</div>';
+  return '<div class="card">' + rows + '</div>';
 }
 function dayItem(d) {
   const km = dayKm(d), m = dayMin(d);
