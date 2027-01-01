@@ -770,7 +770,7 @@ function renderSet() {
   h += '<div class="card"><b>既存のExcelを取り込む</b><small class="note">「運行記録」「給油ST」「メンテナンス」シートを読み込みます(何度実行しても重複しません)。</small><input type="file" id="s_xlsx" accept=".xlsx" style="margin-top:8px"></div>';
   h += '<div class="card"><b>整備の目安</b><div class="grid2"><div><label class="f">オイル(km)</label><input id="s_oilkm" inputmode="numeric" value="' + st.oilKm + '"></div><div><label class="f">オイル(か月)</label><input id="s_oilmo" inputmode="numeric" value="' + st.oilMonths + '"></div><div><label class="f">ローテ(km)</label><input id="s_rot" inputmode="numeric" value="' + st.rotKm + '"></div><div><label class="f">クーラント点検(日)</label><input id="s_cool" inputmode="numeric" value="' + st.coolantDays + '"></div></div></div>';
   h += '<div class="card"><b>Google Drive(写真・バックアップの保存先)</b><label class="f">OAuth クライアントID</label><input id="s_cid" value="' + esc(st.clientId) + '" placeholder="xxxx.apps.googleusercontent.com" autocapitalize="off"><label class="f">保存先フォルダ名(マイドライブ直下に自動作成)</label><input id="s_fname" value="' + esc(st.folderName) + '"><label class="f">既存フォルダのID(任意・指定すると広い権限で接続)</label><input id="s_fid" value="' + esc(st.folderId) + '" autocapitalize="off"><button class="btn" data-act="testDrive" style="width:100%;margin-top:10px">接続テスト</button><small class="note">フォルダ構成: ' + esc(st.folderName) + ' / 給油レシート・整備写真(年別) / バックアップ</small></div>';
-  h += '<div class="card"><b>端末を変えるとき</b><ol style="padding-left:20px;margin:8px 0;font-size:14px"><li>旧端末: 「Driveへ完全バックアップ」(未送信の写真も送られます)</li><li>新端末: アプリを開き、下の設定コードを貼り付けて「反映」</li><li>新端末: 「Driveから復元」</li></ol><label class="f">設定コード(新端末に貼り付け)</label><div class="code" id="s_code">' + (st.clientId ? esc(settingsCode()) : '(Client ID設定後に表示)') + '</div><div class="grid2" style="margin-top:8px"><button class="btn small" data-act="copyCode">コードをコピー</button><button class="btn small" data-act="pasteCode">コードを貼り付けて反映</button></div><div class="grid2" style="margin-top:10px"><button class="btn" data-act="driveRestore">☁ Driveから復元</button><button class="btn" data-act="fileRestore">💾 JSONファイルから復元</button></div><input type="file" id="s_json" accept=".json" hidden><small class="note">Googleを使わない場合は、旧端末の「JSON保存」→新端末の「JSONファイルから復元」でも移行できます(写真はDrive未送信分が移りません)。</small></div>';
+  h += '<div class="card"><b>端末を変えるとき</b><ol style="padding-left:20px;margin:8px 0;font-size:14px"><li>旧端末: 「Driveへ完全バックアップ」(未送信の写真も送られます)</li><li>新端末: アプリを開き、下の設定コードを貼り付けて「反映」</li><li>新端末: 「Driveから復元」</li></ol><label class="f">設定コード(新端末に貼り付け)</label><div class="code" id="s_code">' + (st.clientId ? esc(settingsCode()) : '(Client ID設定後に表示)') + '</div><div class="grid2" style="margin-top:8px"><button class="btn small" data-act="copyCode">コードをコピー</button><button class="btn small" data-act="pasteCode">コードを貼り付けて反映</button></div><button class="btn" style="margin-top:8px" data-act="copyLink">🔗 設定入りリンクをコピー(スマホにメール/LINEで送る)</button><small class="note">このリンクをもう一方の端末で開くと、Client ID・フォルダ名が自動で入ります。リンクにはパスワードや記録データは含まれません。</small><div class="grid2" style="margin-top:10px"><button class="btn" data-act="driveRestore">☁ Driveから復元</button><button class="btn" data-act="fileRestore">💾 JSONファイルから復元</button></div><input type="file" id="s_json" accept=".json" hidden><small class="note">Googleを使わない場合は、旧端末の「JSON保存」→新端末の「JSONファイルから復元」でも移行できます(写真はDrive未送信分が移りません)。</small></div>';
   h += '<button class="btn primary big" data-act="saveSet">設定を保存</button>';
   h += '<small class="note">データ診断: <a href="#" data-act="diag">整合性チェック</a></small>';
   return h;
@@ -996,6 +996,7 @@ const actions = {
   exportJson: async () => { await exportJson(); toast('JSONを保存しました'); render(); },
   testDrive: async () => { await readSettingsForm(true); const r = await withBusy('接続テスト', async () => { const id = await folderPath('バックアップ'); return id; }); if (r) toast('接続OK: フォルダ「' + S.settings.folderName + '」を確認しました', 4500); },
   copyCode: async () => { try { await navigator.clipboard.writeText(settingsCode()); toast('設定コードをコピーしました'); } catch (e) { toast('コピーできません。コードを長押しして選択してください'); } },
+  copyLink: async () => { if (!S.settings.clientId) { toast('先にClient IDを設定してください'); return; } const u = location.origin + location.pathname + '#' + settingsCode(); try { await navigator.clipboard.writeText(u); toast('リンクをコピーしました。もう一方の端末に送って開いてください', 4500); } catch (e) { prompt('このリンクをコピーしてください', u); } },
   pasteCode: async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { t = prompt('設定コードを貼り付けてください') || ''; } if (!t) return; try { applySettingsCode(t); await saveSettings(); toast('設定を反映しました(Client ID・フォルダ名)'); render(); } catch (e) { toast(e.message, 4500); } },
   driveRestore: async () => { const merge = S.days.length + S.refuels.length + S.maint.length > 0; if (merge && !confirm('この端末には既にデータがあります。Driveのデータと統合(新しい方を採用)します。よろしいですか?')) return; const c = await withBusy('Driveから復元', async () => driveRestore(false)); if (c) { toast('復元しました: 運行' + (c.days || 0) + ' 給油' + (c.refuels || 0) + ' 整備' + (c.maint || 0) + ' 写真' + (c.photos || 0), 6000); render(); } },
   fileRestore: () => $('#s_json').click(),
@@ -1034,7 +1035,16 @@ document.addEventListener('change', async e => {
     await loadAll();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+    let linkMsg = '';
+    if (/^#KEI1:/.test(location.hash)) {
+      const code = location.hash.slice(1);
+      try {
+        if (!S.settings.clientId || confirm('この端末のGoogle設定を、リンクの設定で置き換えますか?')) { applySettingsCode(code); await saveSettings(); linkMsg = 'リンクの設定を反映しました。次は「Driveから復元」を押してください'; }
+      } catch (e) { linkMsg = '設定リンクを読めませんでした: ' + e.message; }
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     render();
+    if (linkMsg) toast(linkMsg, 6000);
     if (navigator.onLine) setTimeout(() => { loadXlsx().catch(() => { }); }, 4000);
   } catch (e) { document.getElementById('view').innerHTML = '<div class="alert bad">起動に失敗しました: ' + esc(e.message) + '<br>ブラウザのデータ保存が無効な可能性があります(プライベートモードでは使えません)。</div>'; }
 })();
